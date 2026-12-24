@@ -13,6 +13,7 @@ button.main:disabled { background:var(--line); border-color:var(--line); }
 button.quiet { background:none; border-color:transparent; text-decoration:underline; }
 button small { display:block; font-size:13px; opacity:.8; }
 .row { display:grid; gap:8px; } .three { grid-template-columns:repeat(3,1fr); } .two { grid-template-columns:1fr 2fr; }
+.alarm { display:block; width:100%; text-align:left; padding:4px 14px; border:0; border-radius:0; min-height:44px; flex:none; font-size:14px; line-height:1.35; background:#f0d9a8; color:var(--ink); } .alarm.sure { background:#8f1f17; color:#fff; font-weight:bold; }
 .hint { font-size:14px; opacity:.75; } .warn { color:var(--bad); font-weight:bold; font-size:14px; } .calm { color:var(--good); font-weight:bold; }
 
 .start,.over { padding-left:18px; padding-right:18px; gap:9px; overflow-y:auto; }
@@ -27,6 +28,7 @@ button small { display:block; font-size:13px; opacity:.8; }
 .bar button { background:none; border:1px solid #6b6552; min-height:44px; padding:2px; font-size:18px; font-weight:bold; } .bar .low { color:#ff9a85; }
 
 .map { display:block; width:100%; flex:0 1 auto; max-height:46%; background:#d8cba8; }
+.map:has(+ .alarm) { max-height:37%; }
 .land { stroke:none; } .e0 .land { fill:#cfc3dc; } .e1 .land { fill:#c4d2d9; } .e2 .land { fill:#dcc4ae; }
 .empire { cursor:pointer; } .border line { stroke-linecap:round; } .border .calm { fill:var(--card); stroke:var(--line); } .border .war { fill:#a3201a; } .swords { stroke:#fff; stroke-width:2; fill:none; }
 .tension { font-size:12px; text-anchor:middle; fill:var(--ink); }
@@ -51,6 +53,7 @@ button small { display:block; font-size:13px; opacity:.8; }
 .list { flex:1 1 0; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:7px; }
 .list>* { flex-shrink:0; }
 .notes { list-style:none; padding:0; display:flex; flex-direction:column; gap:7px; } .notes li { background:var(--card); border-left:4px solid var(--line); padding:7px 10px; border-radius:4px; } .notes .loud { border-color:var(--bad); } .notes small { display:block; font-size:14px; font-weight:bold; margin-top:3px; }
+.panel.envoy { min-height:min-content; } .envoy .detail { min-height:56px; } .map { min-height:0; }
 .envoy blockquote { font-size:18px; font-style:italic; line-height:1.35; } .deal { font-weight:bold; } .detail { flex:1 1 0; min-height:0; overflow-y:auto; }
 .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; } .tabs button { min-height:44px; padding:4px; }
 .item { text-align:left; position:relative; padding-right:44px; } .item i { position:absolute; right:12px; top:9px; font-style:normal; font-weight:bold; } .item i::after { content:' ◉'; color:#a67c1a; font-size:12px; }

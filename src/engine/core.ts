@@ -82,6 +82,12 @@ export function variantFor(s: State, key: string): number {
   return (s.seed % 97) + n;
 }
 
+export function grieve(s: State, e: EmpireIx): void {
+  const emp = s.empires[e]!;
+  emp.grievance += 1;
+  emp.grievedIn = s.year;
+}
+
 export function note(s: State, key: string, rest: Omit<Note, 'key' | 'variant'> = {}): void {
   s.notes.push({ key, ...rest, variant: variantFor(s, key) });
 }

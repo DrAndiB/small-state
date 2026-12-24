@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ACTION, CONGRESS, DIFFICULTY, FORTRESS, PROMISE, SPECIAL, TRUST } from '../config/balance.ts';
+import { ACTION, CONGRESS, DIFFICULTY, DRIFT, FORTRESS, PROMISE, SPECIAL, TRUST } from '../config/balance.ts';
 import { BOTS } from '../src/bots/bots.ts';
+import { worldMove } from '../src/engine/world.ts';
 import {
   allActions, allLit, apply, atWar, clone, congressPoints, congressScore, credible, EMPIRES, guaranteeFlaw, isLegal, lampsOf, newRound, previewOf, step, viewOf, yearlyDrift,
 } from '../src/engine/index.ts';
@@ -222,6 +223,13 @@ describe('congress', () => {
     expect(end([10, 10, 90]).outcome).toBe('independent');
     expect(end([10, 90, 90]).outcome).toBe('protectorate');
     expect(end([10, 10, 90]).signatures).toEqual([true, true, false]);
+  });
+  it('a court forgives one grievance after quiet years, and a new one starts the wait again', () => {
+    const year = (s: State, y: number): number => { s.year = y; worldMove(s); return s.empires[0]!.grievance; };
+    const s = round(); s.empires[0]!.grievance = 2; s.empires[0]!.grievedIn = 1;
+    const wait = DRIFT.forgives;
+    expect(year(s, wait)).toBe(2); expect(year(s, 1 + wait)).toBe(1); expect(year(s, 2 + wait)).toBe(1); expect(year(s, 1 + 2 * wait)).toBe(0);
+    expect(s.notes.some((n) => n.key === 'grievance.fades' && n.e === 0)).toBe(true);
   });
   it('grievances and an announced invasion count against you', () => {
     const s = round(); const plain = congressScore(s, 0);

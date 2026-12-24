@@ -1,6 +1,6 @@
 import { ACTION, ENVOY, LAMP, PROMISE, RULER } from '../../config/balance.ts';
 import { grantGuarantee, lendTo, marry } from './actions.ts';
-import { appetite, atWar, enemyOf, favour, gold, note, others, strength, tense, variantFor } from './core.ts';
+import { appetite, atWar, enemyOf, favour, gold, grieve, note, others, strength, tense, variantFor } from './core.ts';
 import { breakPromises, pledge } from './promises.ts';
 import { between, chance, pick, weighted } from './rng.ts';
 import type { Answer, EmpireIx, Envoy, EnvoyKind, State } from './types.ts';
@@ -112,7 +112,7 @@ export function answerEnvoy(s: State, v: Envoy, answer: Answer): void {
     case 'passage':
       strength(s, v.target!, ENVOY.passageStrength, 'passage');
       appetite(s, v.target!, ENVOY.passageTarget, 'passage');
-      s.empires[v.target!]!.grievance += 1;
+      grieve(s, v.target!);
       appetite(s, e, ENVOY.passageAccept, 'demandMet');
       break;
     case 'loan': lendTo(s, e, 'loan'); break;

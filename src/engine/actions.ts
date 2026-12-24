@@ -1,5 +1,5 @@
 import { ACTION, AGENDA, BUILDING, FORTRESS, LAMP, RULER } from '../../config/balance.ts';
-import { appetite, atWar, discovered, enemyOf, favour, gold, has, holdsGuarantee, note, others, strength, tense, trust } from './core.ts';
+import { appetite, atWar, discovered, enemyOf, favour, gold, grieve, has, holdsGuarantee, note, others, strength, tense, trust } from './core.ts';
 import { breakPromises } from './promises.ts';
 import type { Action, BuildingId, EmpireIx, State, TollLevel } from './types.ts';
 import { EMPIRES } from './types.ts';
@@ -145,7 +145,7 @@ export function perform(s: State, a: Action): void {
       s.secrets = s.secrets.filter((x) => x !== card);
       appetite(s, card.about, ACTION.blackmail.appetite, 'blackmail');
       trust(s, ACTION.blackmail.trust, 'blackmail');
-      s.empires[card.about]!.grievance += 1;
+      grieve(s, card.about);
       note(s, 'did.blackmail', { e: card.about });
       break;
     }
@@ -167,7 +167,7 @@ export function perform(s: State, a: Action): void {
       if (discovered(s, ACTION.rebels.found)) {
         appetite(s, a.e, ACTION.rebels.foundAppetite, 'rebelsFound');
         trust(s, ACTION.rebels.foundTrust, 'rebelsFound');
-        s.empires[a.e]!.grievance += 1;
+        grieve(s, a.e);
         s.lied = true;
         note(s, 'found.rebels', { e: a.e });
       }

@@ -62,6 +62,10 @@
     "{e} has sent its army home again. It was an exercise, and always had been.",
     "The army on the border of {e} is packing up its picnic."
   ],
+  "grievance.fades": [
+    "{e} has forgiven you one grievance. The clerk in charge of it has retired.",
+    "{e} has dropped one of its complaints against you. It needed the shelf."
+  ],
   "invasion.siege": [
     "{e} came, and your fortress held. The walls are gone, the flag is still up, and both sides are writing memoirs."
   ],

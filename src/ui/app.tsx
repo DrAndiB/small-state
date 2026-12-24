@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { CONGRESS, DIFFICULTY, LENGTHS } from '../../config/balance.ts';
+import { CONGRESS, DIFFICULTY, DRIFT, LENGTHS } from '../../config/balance.ts';
 import { allLit, EMPIRES, guaranteeFlaw, viewOf } from '../engine/index.ts';
 import type { Choice, Difficulty, EmpireIx, State } from '../engine/index.ts';
 import { begin, choose, forget, load, logs } from './store.ts';
 import type { Session } from './store.ts';
 import { Lamp, Map } from './map.tsx';
-import { EnvoyPanel, MovePanel, NoteList, Points, Reasons, ReckoningPanel, roadGold } from './panels.tsx';
+import { Alarm, EnvoyPanel, MovePanel, NoteList, Points, Reasons, ReckoningPanel, roadGold } from './panels.tsx';
 import { landOf, reason, ruler, rulerOf, t } from './text.ts';
 
 export function App() {
@@ -79,6 +79,7 @@ function Round({ s, go }: { s: State; go: (c: Choice) => void }) {
       <Map s={s} view={view} onPick={setOpen} />
       {s.phase === 'news' && <section class="panel" data-panel="news"><header><b>{t('phase.news')}</b></header><div class="list"><NoteList s={s} notes={s.notes} /></div>
         <button class="main" data-go="next" onClick={() => go({ t: 'next' })}>{t('next.news')}</button></section>}
+      {(s.phase === 'envoys' || s.phase === 'move' || (s.phase === 'reckoning' && s.empires.some((e) => e.armed > 0))) && <Alarm s={s} open={setOpen} />}
       {s.phase === 'envoys' && <EnvoyPanel s={s} go={go} />}
       {s.phase === 'move' && <MovePanel key={`${s.year}`} s={s} go={go} />}
       {s.phase === 'reckoning' && <ReckoningPanel s={s} go={go} />}
@@ -117,7 +118,7 @@ function EmpireSheet({ s, e, onClose }: { s: State; e: EmpireIx; onClose: () => 
       {known && <p>{t('sheet.appetite')} {s.rules.preview === 'exact' ? '' : '≈ '}{v.appetite} · {t('sheet.strength')} {s.rules.preview === 'exact' ? '' : '≈ '}{v.strength}</p>}
       {!v.road && <p class="warn">{t(v.roadClosedBy === null ? 'sheet.noRoad' : 'sheet.noRoadBy', { who: v.roadClosedBy === null ? '' : landOf(s, v.roadClosedBy), land: r.land, n: roadGold(s) })}</p>}
       <p>{[v.road && t('sheet.road'), v.married && t('sheet.married'), v.debt > 0 && t('sheet.debt', { n: v.debt }), v.grievance > 0 && t('sheet.grievance', { n: v.grievance }), v.guaranteeUntil >= s.year && t('sheet.guarantee', { n: v.guaranteeUntil })].filter(Boolean).join(' · ')}</p>
-      <b>{t(v.signs === null ? 'sheet.congress' : v.signs ? 'sheet.signs' : 'sheet.signsNot')}</b><p class="hint">{t('sheet.congress.rule', { need: CONGRESS.sign })}</p>
+      <b>{t(v.signs === null ? 'sheet.congress' : v.signs ? 'sheet.signs' : 'sheet.signsNot')}</b><p class="hint">{t('sheet.congress.rule', { need: CONGRESS.sign, each: CONGRESS.grievance, years: DRIFT.forgives })}</p>
       {s.rules.preview === 'exact' && <Points s={s} e={e} />}
       <b>{t('sheet.why')}</b><Reasons s={s} who={e} what="appetite" /><Reasons s={s} who={e} what="strength" />
     </Sheet>

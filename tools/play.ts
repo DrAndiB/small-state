@@ -60,7 +60,7 @@ for (;;) {
   const where = s.phase === 'envoys' ? `envoy-${s.envoys.find((v) => !v.answer)!.kind}` : s.phase;
   await inspect(`${where}, year ${s.year}`);
   if (s.war) await shot('map-at-war');
-  if (s.empires.some((e) => e.armed)) await shot('army-on-the-border');
+  if (s.empires.some((e) => e.armed)) await shot(`army-${s.phase}`);
   await shot(s.phase === 'envoys' ? 'envoy' : s.phase);
   if (s.phase === 'over') break;
   if (s.year === 3 && s.phase === 'move') { await tap(`[data-empire="${Math.max(0, s.empires.findIndex((e) => !e.road))}"]`); await inspect('empire sheet'); await shot('empire-sheet'); await tap('[data-go=close]'); }

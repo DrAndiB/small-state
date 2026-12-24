@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { ACTION, CONGRESS, INCOME, PROMISE, RULER } from '../../config/balance.ts';
 import {
-  allActions, answerBlocked, blocked, brokenBy, congressPoints, costOf, discoveryChance, EMPIRES, envoyBreaks, has, isOffer, PAIRS, previewOf,
+  allActions, answerBlocked, blocked, brokenBy, congressPoints, costOf, danger, discoveryChance, EMPIRES, envoyBreaks, has, isOffer, PAIRS, previewOf,
 } from '../engine/index.ts';
 import type { Action, Answer, Change, Choice, EmpireIx, Envoy, Note, Pledge, State } from '../engine/index.ts';
 import { envoyText, goldIn, landOf, noteText, reason, rulerOf, t } from './text.ts';
@@ -187,6 +187,15 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
       </div>
     </section>
   );
+}
+
+/** Said where the choices are made, not only in the news: who comes next if nothing changes. */
+export function Alarm({ s, open }: { s: State; open: (e: EmpireIx) => void }) {
+  const lit = danger(s), armed = lit.filter((e) => s.empires[e]!.armed > 0);
+  const who = armed.length ? armed : lit;
+  if (!who.length || s.outcome) return null;
+  const key = !armed.length ? (s.rules.warning >= 1 ? 'alarm.gathers' : 'alarm.lit') : s.phase === 'reckoning' ? 'alarm.next' : 'alarm.armed';
+  return <button class={`alarm ${armed.length ? 'sure' : ''}`} data-alarm={who.join('')} onClick={() => open(who[0]!)}>{t(key, { land: who.map((e) => landOf(s, e)).join(', ') })}</button>;
 }
 
 /** What a court weighs at the congress, and whether that is enough. */

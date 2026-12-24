@@ -52,7 +52,7 @@ Low tolls (2 years), no fortress (4), no guarantee from a named rival (3). Break
 | Lend money | strengthens a court; keeps the loser of a war in it; may be discovered during a war |
 | Gather a secret | a card, and the court's hidden agenda |
 | Sell a secret | gold, and tension between the two |
-| Blackmail | uses a card; appetite falls, a grievance stays |
+| Blackmail | uses a card; appetite falls, a grievance is added |
 | Forge a letter | tension between two empires; costs trust if discovered |
 | Fund rebels | weakens a court; costly if discovered |
 | Change tolls, build | the valley |
@@ -83,6 +83,10 @@ The characters are always the same, so a returning player knows them. Each ruler
 Without a fortress an invasion ends the round. With one, you lose a level and 15 gold, and the invader is weakened.
 
 Roads: all three start open. A road closes only when the player accepts an envoy's demand to close it, and stays closed until that empire gets a gift or its trade offer is accepted. A closed road costs 3 gold a year (6 with a warehouse) and makes its empire hungrier.
+
+Grievances come from broken promises, blackmail, letting an army through, and being caught paying rebels. Each raises appetite every year and costs 9 points at the congress. A court forgives one after two years without a new one.
+
+When all three lamps of an empire are lit, a bar above the choices says so, and whether its army comes this year.
 
 After the last year each ruler signs if trust − appetite, plus ties, minus grievances, reaches 12. Two signatures: independent. Fewer: protectorate. Only "independent" counts as a win.
 

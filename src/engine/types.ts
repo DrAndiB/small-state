@@ -39,6 +39,8 @@ export interface Empire {
   appetite: number;
   strength: number;
   grievance: number;
+  /** the year of the last offence, or of the last one forgiven */
+  grievedIn?: number;
   /** last year in which this empire's guarantee of you counts; 0 = none */
   guaranteeUntil: number;
   road: boolean;

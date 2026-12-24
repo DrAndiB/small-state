@@ -56,6 +56,7 @@ export const DRIFT = {
   tolls: [-2, 0, 3],
   war: -9,                  // busy elsewhere
   grievance: 1,
+  forgives: 2,              // a court drops one grievance after this many years without a new one
   recovery: 7,              // strength per peaceful year
   escalation: 1.5,          // rises in appetite grow by this share between the first year and the last
 };

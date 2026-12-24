@@ -66,6 +66,17 @@ The player lost twice and then narrowly won, all on easy. They wanted another ro
 | The congress shows each ruler's sum. On easy and normal, a seal on the map marks who would sign today. | the rule for signing was hidden until the end |
 | Growth of appetite on easy × 0.6 instead of × 0.7 | one win in three, narrowly, where two in three is the target. Three rounds are little evidence; exported rounds will settle it. |
 
+**Changed after the player's first round log** (version 0.1.4)
+
+The log held two rounds on easy: annexed in year 4 of 8, and a protectorate after 12 years. Both were replayed, and after every choice the skilled computer player finished the round many times to see what the choice had cost.
+
+| Found | Change |
+|---|---|
+| In both rounds the most expensive moment before the end was being caught paying rebels (chance of independence 99% to 48%, and 83% to 23%). A grievance stayed for the rest of the round. | A court forgives one grievance after two years without a new one. The same two moments now cost 99% to 82%, and 98% to 59%. |
+| In the first round the player built an opera house while an army stood on the border. A gift was affordable. The only warning in words was a joke in the news. | A bar above the choices names the empire and says that it invades this year |
+| One road was closed from year 3 to year 12 | already explained since 0.1.2 |
+| Four blackmails and three times rebels in one round led to no signature, as with the computer players that live by intrigue | also helped by forgiving; watch it |
+
 **Known weak points**
 
 - "Wants you" decides most rounds. The third lamp decides few.

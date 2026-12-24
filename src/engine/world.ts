@@ -69,6 +69,7 @@ export function worldMove(s: State): void {
     for (const x of yearlyDrift(s, e)) appetite(s, e, x.d, x.why);
     emp.spoiled = Math.max(0, Math.round((emp.spoiled - ACTION.gift.forgets) * 100) / 100);
     if (emp.debt) emp.debt = Math.max(0, emp.debt - SPECIAL.casimirForgets);
+    if (emp.grievance > 0 && s.year - (emp.grievedIn ?? 1) >= DRIFT.forgives) { emp.grievance -= 1; emp.grievedIn = s.year; note(s, 'grievance.fades', { e }); }
   }
   borders(s);
   inn(s);

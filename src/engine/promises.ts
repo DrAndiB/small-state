@@ -1,5 +1,5 @@
 import { PROMISE, TRUST } from '../../config/balance.ts';
-import { appetite, note, trust } from './core.ts';
+import { appetite, grieve, note, trust } from './core.ts';
 import type { EmpireIx, Pledge, PromiseKind, State } from './types.ts';
 
 /** Which open promises a deed would break. The interface asks this to warn before a tap. */
@@ -12,7 +12,7 @@ export function breakPromises(s: State, deed: { kind: PromiseKind; target?: Empi
     s.pledges = s.pledges.filter((x) => x !== p);
     s.lied = true;
     trust(s, TRUST.broken, 'brokenPromise');
-    s.empires[p.to]!.grievance += 1;
+    grieve(s, p.to);
     appetite(s, p.to, PROMISE.brokenAppetite, 'brokenPromise');
     note(s, 'promise.broken', { e: p.to, what: p.kind, f: p.target });
   }
