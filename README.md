@@ -9,3 +9,5 @@ A strategy game for Android phones. One round takes 15 to 30 minutes. Offline, n
 - [Design](docs/design.md)
 - [Decisions](docs/decisions.md)
 - [Simulation report](docs/simulation.md)
+
+![Five moments of one round](docs/screenshots/phase-1.png)
