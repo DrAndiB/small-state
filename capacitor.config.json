@@ -2,6 +2,6 @@
   "appId": "lu.andreasbraun.smallstate",
   "appName": "Small State",
   "webDir": "dist",
-  "backgroundColor": "#2b2a26",
+  "backgroundColor": "#2b1c3e",
   "plugins": { "SystemBars": { "style": "DARK", "insetsHandling": "css", "initialViewportFitValueHint": "cover" } }
 }

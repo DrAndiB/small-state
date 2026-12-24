@@ -24,7 +24,7 @@ page.on('console', (m) => { if (m.type() === 'error') problems.push(`console: ${
 
 const saved = async (): Promise<State> => page.evaluate(() => JSON.parse(localStorage.getItem('small-state.round')!).state);
 const taken = new Set<string>();
-const shot = async (name: string, once = true): Promise<void> => { if (once && taken.has(name)) return; taken.add(name); await page.screenshot({ path: `${shots}/${String(taken.size).padStart(2, '0')}-${name}.png` }); };
+const shot = async (name: string, once = true): Promise<void> => { if (once && taken.has(name)) return; taken.add(name); await page.waitForTimeout(1700); await page.screenshot({ path: `${shots}/${String(taken.size).padStart(2, '0')}-${name}.png` }); };
 let taps = 0;
 const tap = async (selector: string): Promise<void> => { await page.locator(selector).first().tap({ timeout: 20000 }); taps++; };
 /** Nothing may be wider than the screen, cut off, or too small to hit. */

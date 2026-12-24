@@ -1,6 +1,6 @@
 # Three looks for Small State
 
-The same moment three times: year 6, an army on the border, a war on the right, a closed road. These are pictures, not the app. The app keeps its plain look until one is chosen.
+The same moment three times: year 6, an army on the border, a war on the right, a closed road. These are pictures, not the app. The paper theatre was chosen and is in the app since version 0.2.0.
 
 ![All three side by side](side-by-side.jpg)
 

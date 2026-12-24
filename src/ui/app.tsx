@@ -1,16 +1,17 @@
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { CONGRESS, DIFFICULTY, DRIFT, LENGTHS } from '../../config/balance.ts';
 import { allLit, EMPIRES, guaranteeFlaw, viewOf } from '../engine/index.ts';
-import type { Choice, Difficulty, EmpireIx, State } from '../engine/index.ts';
+import type { Choice, Difficulty, EmpireIx, RulerId, State } from '../engine/index.ts';
 import { begin, choose, forget, load, logs } from './store.ts';
 import type { Session } from './store.ts';
-import { Lamp, Map } from './map.tsx';
+import { Bulb, COLOUR, House, KINDS, lit, picture, Piece, Portrait, Stage, warmUp } from './stage.tsx';
 import { Alarm, EnvoyPanel, MovePanel, NoteList, Points, Reasons, ReckoningPanel, roadGold } from './panels.tsx';
 import { landOf, reason, ruler, rulerOf, t } from './text.ts';
 
 export function App() {
   const [session, setSession] = useState<Session | null>(() => load());
   const [playing, setPlaying] = useState(false);
+  useEffect(warmUp, []);
   if (!session || !playing) return (
     <Start saved={session && session.state.phase !== 'over' ? session : null} onResume={() => setPlaying(true)}
       onNew={(d, y) => { setSession(begin(d, y, seedFromAddress())); setPlaying(true); }} />
@@ -20,6 +21,9 @@ export function App() {
     ? <Over s={session.state} onAgain={() => { forget(); setSession(null); setPlaying(false); }} />
     : <Round s={session.state} go={go} />;
 }
+
+/** the wall behind everything below the stage */
+const night = { backgroundImage: `url(${picture('backstage')})` };
 
 /** ?seed=5 repeats a round while developing */
 function seedFromAddress(): number | undefined {
@@ -42,10 +46,11 @@ function Start({ saved, onResume, onNew }: { saved: Session | null; onResume: ()
     } else { await navigator.clipboard.writeText(text); setExported(true); }
   };
   return (
-    <main class="start">
-      <h1>{t('title')}</h1><p class="sub">{t('subtitle')}</p>
+    <main class="start" style={night}>
+      <House shut wide cls="sign" over={<div class="board"><h1>{t('title')}</h1><p>{t('subtitle')}</p></div>} />
+      <div class="body">
       <div class="box"><b>{t('rules.title')}</b><p>{t('rules.text')}</p>
-        <div class="legend">{(['wants', 'free', 'unstopped'] as const).map((k) => <span key={k}><svg viewBox="-17 -17 34 34"><Lamp kind={k} state="on" /></svg>{t(`lamp.${k}`)}</span>)}</div>
+        <div class="legend">{KINDS.map((k) => <span key={k}><Bulb kind={k} state="on" />{t(`lamp.${k}`)}</span>)}</div>
       </div>
       <div class="grow" />
       <label>{t('start.difficulty')}</label>
@@ -59,6 +64,7 @@ function Start({ saved, onResume, onNew }: { saved: Session | null; onResume: ()
         <b>{t('start.logs')}: {past.length}</b>
         <button class="quiet" onClick={() => void send()}>{exported ? t('start.exported') : t('start.export')}</button>
       </div>}
+      </div>
     </main>
   );
 }
@@ -66,17 +72,17 @@ function Start({ saved, onResume, onNew }: { saved: Session | null; onResume: ()
 function Round({ s, go }: { s: State; go: (c: Choice) => void }) {
   const view = viewOf(s);
   const [open, setOpen] = useState<EmpireIx | 'promises' | null>(null);
-  const top = useRef<HTMLDivElement>(null);
   return (
-    <main class="round" data-phase={s.phase} data-year={s.year}>
-      <div class="bar" ref={top}>
-        <span class="year">{t('bar.year', { year: s.year, years: s.rules.years })}</span>
-        <span><i class="coin" />{s.gold}<small>{t('bar.gold')}</small></span>
-        <span class={s.trust < 30 ? 'low' : ''}>{s.trust}<small>{t('bar.trust')}</small></span>
-        <span>{s.secrets.length}<small>{t('bar.secrets')}</small></span>
-        <button onClick={() => setOpen('promises')}>{s.pledges.length}<small>{t('bar.promises')}</small></button>
-      </div>
-      <Map s={s} view={view} onPick={setOpen} />
+    <main class="round" data-phase={s.phase} data-year={s.year} style={night}>
+      <Stage s={s} view={view} onPick={setOpen}>
+        <div class="bar">
+          <span class="year">{t('bar.year', { year: s.year, years: s.rules.years })}</span>
+          <span>{s.gold}<small>{t('bar.gold')}</small></span>
+          <span class={s.trust < 30 ? 'low' : ''}>{s.trust}<small>{t('bar.trust')}</small></span>
+          <span>{s.secrets.length}<small>{t('bar.secrets')}</small></span>
+          <button onClick={() => setOpen('promises')}>{s.pledges.length}<small>{t('bar.promises')}</small></button>
+        </div>
+      </Stage>
       {s.phase === 'news' && <section class="panel" data-panel="news"><header><b>{t('phase.news')}</b></header><div class="list"><NoteList s={s} notes={s.notes} /></div>
         <button class="main" data-go="next" onClick={() => go({ t: 'next' })}>{t('next.news')}</button></section>}
       {(s.phase === 'envoys' || s.phase === 'move' || (s.phase === 'reckoning' && s.empires.some((e) => e.armed > 0))) && <Alarm s={s} open={setOpen} />}
@@ -98,22 +104,22 @@ function Round({ s, go }: { s: State; go: (c: Choice) => void }) {
   );
 }
 
-function Sheet({ children, onClose }: { children: preact.ComponentChildren; onClose: () => void }) {
-  return <div class="veil" onClick={onClose}><div class="sheet" onClick={(ev) => ev.stopPropagation()}>{children}<button class="main" data-go="close" onClick={onClose}>{t('sheet.close')}</button></div></div>;
+function Sheet({ children, onClose, colour }: { children: preact.ComponentChildren; onClose: () => void; colour?: string }) {
+  return <div class="veil" onClick={onClose}><div class="sheet" style={{ '--c': colour }} onClick={(ev) => ev.stopPropagation()}>{children}<button class="main" data-go="close" onClick={onClose}>{t('sheet.close')}</button></div></div>;
 }
 
 function EmpireSheet({ s, e, onClose }: { s: State; e: EmpireIx; onClose: () => void }) {
   const v = viewOf(s)[e]!, r = ruler(v.ruler);
   const known = s.rules.preview !== 'none';
   return (
-    <Sheet onClose={onClose}>
-      <h2>{t('envoy.from', { ruler: r.name, land: r.land })}</h2>
-      <p>{r.character}</p><p>{r.how}</p><p><b>{t('sheet.tell')}:</b> {r.tell}</p>
+    <Sheet onClose={onClose} colour={COLOUR[v.ruler]}>
+      <div class="face"><div><h2>{t('envoy.from', { ruler: r.name, land: r.land })}</h2><p>{r.character}</p></div><Portrait r={v.ruler} w={104} zoom={1.1} /></div>
+      <p>{r.how}</p><p><b>{t('sheet.tell')}:</b> {r.tell}</p>
       <p class={v.agenda ? 'agenda' : 'hint'}>{t(v.agenda ? `agenda.${v.agenda}` : 'agenda.unknown', { rival: v.agendaTarget === null ? '' : landOf(s, v.agendaTarget) })}</p>
       {v.armed && <p class="warn">{t('sheet.armed')}</p>}
-      <div class="lamps">{(['wants', 'free', 'unstopped'] as const).map((k) => {
-        const on = v.lamps[k], flicker = k === 'wants' && v.flicker;
-        return <div key={k}><svg viewBox="-17 -17 34 34"><Lamp kind={k} state={on ? 'on' : flicker ? 'flicker' : 'off'} /></svg><p><b>{t(`lamp.${k}`)}: {t(on ? 'lamp.on' : flicker ? 'lamp.flicker' : 'lamp.off')}</b><br />{t(`lamp.${k}.rule`)}</p></div>;
+      <div class="lamps">{KINDS.map((k) => {
+        const state = lit(v.lamps, v.flicker, k);
+        return <div key={k}><Bulb kind={k} state={state} /><p><b>{t(`lamp.${k}`)}: {t(`lamp.${state}`)}</b><br />{t(`lamp.${k}.rule`)}</p></div>;
       })}</div>
       {known && <p>{t('sheet.appetite')} {s.rules.preview === 'exact' ? '' : '≈ '}{v.appetite} · {t('sheet.strength')} {s.rules.preview === 'exact' ? '' : '≈ '}{v.strength}</p>}
       {!v.road && <p class="warn">{t(v.roadClosedBy === null ? 'sheet.noRoad' : 'sheet.noRoadBy', { who: v.roadClosedBy === null ? '' : landOf(s, v.roadClosedBy), land: r.land, n: roadGold(s) })}</p>}
@@ -136,7 +142,7 @@ function WhyLost({ s, e }: { s: State; e: EmpireIx }) {
   let since = s.history.length - 1;
   while (since > 0 && allLit(s.history[since - 1]!.lamps[e]!)) since--;
   const first = s.history[since]!, before = s.history[since - 1];
-  const last = (['wants', 'free', 'unstopped'] as const).filter((k) => before && !before.lamps[e]![k]);
+  const last = KINDS.filter((k) => before && !before.lamps[e]![k]);
   return <div class="box">
     <b>{t('lost.title', { land: landOf(s, e) })}</b>
     <ul>
@@ -149,23 +155,35 @@ function WhyLost({ s, e }: { s: State; e: EmpireIx }) {
   </div>;
 }
 
+/** Who comes before the curtain: those who signed, those who turned away, or the one who stays for good. */
+function Bow({ s }: { s: State }) {
+  const who = s.annexedBy !== null ? [s.annexedBy] : EMPIRES.filter((e) => !!s.signatures[e] === (s.outcome === 'independent'));
+  const size: Record<RulerId, number> = { ottoline: 0.84, radomir: 0.88, casimir: 1.02, florian: 0.96 };
+  return <div class="bow">{who.map((e, i) => {
+    const r = s.empires[e]!.ruler, k = size[r] * (who.length === 1 ? 1.12 : 1), left = s.outcome === 'protectorate' ? i === 0 : i === 2;
+    return <Piece key={e} n={`ruler-${r}-${left ? 'left' : 'right'}`} x={206 + (i - (who.length - 1) / 2) * 112} y={262 - 79 * k} scale={k} />;
+  })}</div>;
+}
+
 function Over({ s, onAgain }: { s: State; onAgain: () => void }) {
   const land = s.annexedBy === null ? '' : landOf(s, s.annexedBy);
   return (
-    <main class="over" data-phase="over" data-outcome={s.outcome}>
-      <h1>{t(`over.${s.outcome}`, { land })}</h1>
-      <p>{t(`over.${s.outcome}.text`, { land, n: s.year })}</p>
+    <main class="over" data-phase="over" data-outcome={s.outcome} style={night}>
+      <House shut wide cls="sign" over={<><Bow s={s} /><div class="board"><h1>{t(`over.${s.outcome}`, { land })}</h1></div></>} />
+      <div class="body">
+      <div class="box"><p>{t(`over.${s.outcome}.text`, { land, n: s.year })}</p></div>
       {s.annexedBy !== null && <WhyLost s={s} e={s.annexedBy} />}
       {s.outcome === 'protectorate' && <div class="box"><b>{t('lost.signatures')}</b>{EMPIRES.filter((e) => !s.signatures[e]).map((e) => <div key={e} class="unsigned"><i>{rulerOf(s, e).name}</i><Points s={s} e={e} /></div>)}</div>}
       <h2>{t('over.timeline')}</h2>
-      <div class="lands"><span />{EMPIRES.map((e) => <b key={e}>{landOf(s, e)}</b>)}<span /></div>
-      <div class="timeline">{s.history.map((y) => (
+      <div class="timeline"><div class="lands"><span />{EMPIRES.map((e) => <b key={e}>{landOf(s, e)}</b>)}<span /></div>
+      {s.history.map((y) => (
         <div key={y.year} class="line"><b>{y.year}</b>
-          {y.lamps.map((l, e) => <svg key={e} viewBox="0 0 44 14" class={allLit(l) ? 'all' : ''}>{(['wants', 'free', 'unstopped'] as const).map((k, i) => <circle key={k} cx={8 + i * 14} cy="7" r="5" class={l[k] ? 'dot on' : 'dot'} />)}</svg>)}
+          {y.lamps.map((l, e) => <svg key={e} viewBox="0 0 44 14" class={allLit(l) ? 'all' : ''}>{KINDS.map((k, i) => <circle key={k} cx={8 + i * 14} cy="7" r="5" class={l[k] ? 'dot on' : 'dot'} />)}</svg>)}
           <span>{y.actions.length ? y.actions.map((a) => (a.a === 'build' ? t(`building.${a.b}`) : t(`action.${a.a}`))).join(', ') : t('over.quietYear')}</span>
         </div>
       ))}</div>
       <button class="main" data-go="again" onClick={onAgain}>{t('over.again')}</button>
+      </div>
     </main>
   );
 }

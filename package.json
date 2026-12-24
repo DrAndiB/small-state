@@ -1,7 +1,7 @@
 {
   "name": "small-state",
   "private": true,
-  "version": "0.1.4",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -16,6 +16,8 @@
     "@capacitor/android": "^9.2.1",
     "@capacitor/core": "^9.2.1",
     "@capacitor/share": "^9.0.3",
+    "@fontsource/goudy-bookletter-1911": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
     "preact": "^11.3.0"
   },
   "devDependencies": {

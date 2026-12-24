@@ -14,13 +14,16 @@ Read `docs/design.md` for the rules and `docs/decisions.md` for why they are tha
 | `npm run sim -- --only normal --short --set "ACTION.gift.cost=20"` | try balance values without editing |
 | `npm run build` then `npm run play -- --difficulty normal --seed 5` | plays a full round through the real interface in Edge, screenshots in `.shots/` |
 
+The paper pieces of the stage (only when the art changes; needs Blender 5.3 and Python with Pillow and NumPy):
+`blender -b -P art/theatre/pieces.py -- <folder> [names,…]` renders them, `python art/theatre/pack.py <folder> src/ui/stage` crops them and writes `stage.json`.
+
 Pushing `main` runs the tests, builds the APK, publishes it as the release `android-preview`, and checks it on an emulated phone.
 
 ## Architecture rules
 
 - `src/engine` is the rules: pure, deterministic, no browser, no interface, no `Math.random` or dates. `apply(state, choice)` is the only way forward.
 - `src/bots` sees a round only through `known()`, which hides what a player would not see.
-- `src/ui` shows `viewOf(state)`; it decides nothing.
+- `src/ui` shows `viewOf(state)`; it decides nothing. `scene.ts` lists the paper pieces for a state, `stage.tsx` shows them. The stage never shows more than the difficulty allows.
 - Every balancing number is in `config/balance.ts`. Every word is in `texts/en/*.json`.
 - An empire acts on its own only at the start of a year (`worldMove`). A loss must come from lamps the player saw before moving. A test guards this.
 - Raise `RULES_VERSION` in `src/engine/round.ts` when saved rounds no longer make sense.

@@ -11,7 +11,7 @@ import { drawEnvoys } from '../src/engine/envoys.ts';
 import { AGENDAS, RULERS } from '../src/engine/world.ts';
 import { envoyText } from '../src/ui/text.ts';
 
-const code = (dir: string): string => readdirSync(dir).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
+const code = (dir: string): string => readdirSync(dir).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
 const engine = code('src/engine');
 const all = (text: string, re: RegExp): string[] => [...new Set([...text.matchAll(re)].map((m) => m[1]!))];
 

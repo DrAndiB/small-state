@@ -4,6 +4,7 @@ import {
   allActions, answerBlocked, blocked, brokenBy, congressPoints, costOf, danger, discoveryChance, EMPIRES, envoyBreaks, has, isOffer, PAIRS, previewOf,
 } from '../engine/index.ts';
 import type { Action, Answer, Change, Choice, EmpireIx, Envoy, Note, Pledge, State } from '../engine/index.ts';
+import { Pic, Portrait } from './stage.tsx';
 import { envoyText, goldIn, landOf, noteText, reason, rulerOf, t } from './text.ts';
 
 type Go = (c: Choice) => void;
@@ -77,8 +78,7 @@ export function EnvoyPanel({ s, go }: { s: State; go: Go }) {
   return (
     <section class="panel envoy" data-panel="envoy">
       <header><b>{t('envoy.from', { ruler: rulerOf(s, v.from).name, land: landOf(s, v.from) })}</b><span>{t('envoy.count', { i: i + 1 })}</span></header>
-      <blockquote>{envoyText(s, v)}</blockquote>
-      <p class="deal">{deal(s, v)}</p>
+      <div class="speech"><Portrait r={s.empires[v.from]!.ruler} /><div class="bubble"><blockquote>{envoyText(s, v)}</blockquote><p class="deal">{deal(s, v)}</p></div></div>
       <div class="detail">
         {picked === null ? <p class="hint">{v.returned ? t('envoy.returned') : t(offer ? 'envoy.stallOffer' : 'envoy.stallHint')}</p> : <>
           <Effects s={s} c={{ t: 'envoy', i, answer: picked }} />
@@ -107,6 +107,13 @@ const RISK: Partial<Record<Action['a'], number>> = {
   gather: ACTION.gather.found, sell: ACTION.sell.found, forge: ACTION.forge.found, rebels: ACTION.rebels.found, lend: ACTION.lend.found,
 };
 
+/** the picture beside an option: the building, or the face of the court it is about */
+function Face({ s, a }: { s: State; a: Action }) {
+  if (a.a === 'tolls') return <Pic n="prop-tolls" />;
+  if (a.a === 'build') return <Pic n={`plot-${a.b === 'fortress' && s.fortress > 0 ? 'fortress2' : a.b}`} colour="#4c9150" />;
+  const e = a.a === 'sell' || a.a === 'blackmail' ? s.secrets.find((x) => x.id === a.secret)!.about : a.a === 'forge' ? a.from : a.e;
+  return <Pic r={s.empires[e]!.ruler} />;
+}
 function label(s: State, a: Action): string {
   switch (a.a) {
     case 'sell': { const card = s.secrets.find((x) => x.id === a.secret)!; return t('sell.to', { land: landOf(s, card.about), rival: landOf(s, a.to) }); }
@@ -142,14 +149,14 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
           const none = options.length === 0 ? 'secret' : reasons.every(Boolean) ? reasons[0]! : null;
           const cost = k === 'build' || !options[0] ? 0 : costOf(options[0]);
           return (
-            <button key={k} class="item" disabled={!!none} data-action={k} onClick={() => setKind(k)}>
-              <b>{t(`action.${k}`)}</b>{cost > 0 && <i>{cost}</i>}
-              <small>{none ? t(`block.${none}`) : t(`action.${k}.text`, { need: `${Math.min(...s.empires.map((e) => RULER[e.ruler].guaranteeTrust))}–${Math.max(...s.empires.map((e) => RULER[e.ruler].guaranteeTrust))}` })}</small>
+            <button key={k} class={`item ${cost > 0 ? 'priced' : ''}`} disabled={!!none} data-action={k} onClick={() => setKind(k)}>
+              <Pic n={`prop-${k}`} /><div class="text"><b>{t(`action.${k}`)}</b>
+              <small>{none ? t(`block.${none}`) : t(`action.${k}.text`, { need: `${Math.min(...s.empires.map((e) => RULER[e.ruler].guaranteeTrust))}–${Math.max(...s.empires.map((e) => RULER[e.ruler].guaranteeTrust))}` })}</small></div>{cost > 0 && <i>{cost}</i>}
             </button>
           );
         })}
       </div>
-      <button class="quiet" data-go="pass" onClick={() => go({ t: 'pass' })}>{t('move.end')}</button>
+      <button class="main" data-go="pass" onClick={() => go({ t: 'pass' })}>{t('move.end')}</button>
     </section>
   );
 
@@ -163,8 +170,8 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
           const on = pick !== null && JSON.stringify(pick) === JSON.stringify(a);
           const cost = costOf(a);
           return (
-            <button key={JSON.stringify(a)} class={`item ${on ? 'chosen' : ''}`} disabled={!!no} data-option={JSON.stringify(a)} onClick={() => setPick(a)}>
-              <b>{label(s, a)}</b>{cost > 0 && <i>{cost}</i>}
+            <button key={JSON.stringify(a)} class={`item ${on ? 'chosen' : ''} ${cost > 0 ? 'priced' : ''}`} disabled={!!no} data-option={JSON.stringify(a)} onClick={() => setPick(a)}>
+              <Face s={s} a={a} /><div class="text"><b>{label(s, a)}</b>
               {a.a === 'build' && <small>{t(`building.${a.b}.text`)}</small>}
               {a.a === 'guarantee' && !no && <small>{t('effect.trust')} {RULER[s.empires[a.e]!.ruler].guaranteeTrust}</small>}
               {no && <small>{t(`block.${no}`)}</small>}
@@ -176,7 +183,7 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
                 {risk !== undefined && !(a.a === 'lend' && !(s.war && (s.war.a === a.e || s.war.b === a.e))) && (
                   <p class="hint">{s.rules.preview === 'exact' ? t('move.risk', { n: Math.round(100 * discoveryChance(s, risk, a.a === 'forge')) }) : t('move.riskVague')}</p>
                 )}
-              </>}
+              </>}</div>{cost > 0 && <i>{cost}</i>}
             </button>
           );
         })}
@@ -195,7 +202,7 @@ export function Alarm({ s, open }: { s: State; open: (e: EmpireIx) => void }) {
   const who = armed.length ? armed : lit;
   if (!who.length || s.outcome) return null;
   const key = !armed.length ? (s.rules.warning >= 1 ? 'alarm.gathers' : 'alarm.lit') : s.phase === 'reckoning' ? 'alarm.next' : 'alarm.armed';
-  return <button class={`alarm ${armed.length ? 'sure' : ''}`} data-alarm={who.join('')} onClick={() => open(who[0]!)}>{t(key, { land: who.map((e) => landOf(s, e)).join(', ') })}</button>;
+  return <button class={`alarm ${armed.length ? 'sure' : ''}`} data-alarm={who.join('')} onClick={() => open(who[0]!)}><svg viewBox="-13 -14 26 26" aria-hidden="true"><path d="M-11 10L0 -7L11 10Z" fill="#c4354a" /><path d="M0 -7V-13L6.4 -11L0 -8.8" fill="#4a0f1a" stroke="#4a0f1a" /><path d="M-3 10L0 2.4L3 10Z" fill="#4a0f1a" /></svg><span>{t(key, { land: who.map((e) => landOf(s, e)).join(', ') })}</span></button>;
 }
 
 /** What a court weighs at the congress, and whether that is enough. */

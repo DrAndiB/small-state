@@ -4,7 +4,24 @@ Newest first. "Player" is the person this game is made for; they decide after ea
 
 ## Phases
 
-1. Is it fun? (done, rules still being tuned from logged rounds) 2. Look (three mockups in `docs/look`; the player likes the paper theatre but feared it would be hard to read, so it was laid out again like the map; waiting for the choice) 3. Full game 4. Release
+1. Is it fun? (done, rules still being tuned from logged rounds) 2. Look (paper theatre, built into the app in 0.2.0; waiting for feedback) 3. Full game 4. Release
+
+## 24 December 2026, phase 2: the paper theatre
+
+The player chose the paper theatre from three looks (`docs/look`), after it was laid out again like the map: the first draft showed only one road.
+
+| Decision | Why |
+|---|---|
+| The stage is put together from 102 paper pieces, cut and lit in Blender (`art/theatre`), 1.3 MB in all | every state of a round can be shown without rendering it, and the app stays small |
+| `src/ui/scene.ts` turns a round into a list of pieces and draws nothing | tests can compare the stage with the rules: closed roads, armies, wars, guarantees, plots |
+| A country keeps the colour of its ruler, wherever they sit | the seats are drawn by lot, and a successor can take over in the middle of a round |
+| Mountains turn red at the tension where a war can break out (`WAR.threshold`) | the colour then says something the player can use |
+| Rulers lean in with their appetite, but only as far as the difficulty shows it | on hard the figures would otherwise give away a hidden number; a test guards this |
+| The curtain falls between years and the scene changes behind it, in one second | changes are noticed; the choices below can be used at once |
+| Envoys speak beside the portrait of their ruler, targets show the face of the court | names alone were hard to keep apart |
+| Rules and numbers are unchanged | what the player reports now is about the look, and old logs stay comparable |
+
+Not in yet: layers that shift when the phone is tilted, and rulers who react (mourning, looking away).
 
 ## 24 December 2026, phase 1
 
