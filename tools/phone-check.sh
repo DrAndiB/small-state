@@ -28,20 +28,28 @@ tap() {
   return 1
 }
 
+# On the map the carts never stand still, and uiautomator only reads a screen at rest. Tap by position there.
+tap_at() { adb shell input tap "$1" "$2"; sleep 8; }
+
 adb shell am start -W -n $app/.MainActivity
-sleep 8
+sleep 10
 shot 1-start
 tap "New round"
+sleep 8
 shot 2-news
-tap "Receive the envoys"
+tap_at 540 2230      # receive the envoys
 shot 3-envoy
+tap_at 200 2230      # refuse, first tap shows the effect
+tap_at 200 2230      # second tap does it
+shot 4-next-envoy
 
 adb shell am force-stop $app
 adb shell am start -W -n $app/.MainActivity
-sleep 5
-shot 4-after-closing
-tap "Continue: year 1"
-shot 5-continued
+sleep 10
+shot 5-after-closing
+tap "Continue: year 1" # the round survived
+sleep 8
+shot 6-continued
 
 if adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught"; then exit 1; fi
 if adb shell dumpsys package $app | grep "android.permission.INTERNET"; then echo "the app asks for the network"; exit 1; fi
