@@ -51,6 +51,8 @@ tap "Continue: year 1" # the round survived
 sleep 8
 shot 6-continued
 
-if adb logcat -d | grep -E "FATAL EXCEPTION|Uncaught"; then exit 1; fi
+echo "the app's user: $(adb shell pm list packages -U $app)"
+adb logcat -d | grep "Uncaught remote exception" || true # Android's own services, for information
+if adb logcat -d | grep -E "FATAL EXCEPTION|(chromium|Capacitor/Console).*(Uncaught|Error)"; then echo "the game reported an error"; exit 1; fi
 if adb shell dumpsys package $app | grep "android.permission.INTERNET"; then echo "the app asks for the network"; exit 1; fi
 echo "The app starts, plays, keeps its round and has no network permission."
