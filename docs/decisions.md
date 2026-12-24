@@ -4,7 +4,7 @@ Newest first. "Player" is the person this game is made for; they decide after ea
 
 ## Phases
 
-1. Is it fun? (done, rules still being tuned from logged rounds) 2. Look (three mockups in `docs/look`, waiting for the choice) 3. Full game 4. Release
+1. Is it fun? (done, rules still being tuned from logged rounds) 2. Look (three mockups in `docs/look`; the player likes the paper theatre but feared it would be hard to read, so it was laid out again like the map; waiting for the choice) 3. Full game 4. Release
 
 ## 24 December 2026, phase 1
 

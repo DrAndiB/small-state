@@ -28,8 +28,25 @@ A real 3D model on a walnut table, with lanterns, cotton-wool smoke and tin sold
 
 Cut paper in layers, lit by lanterns. The rulers are on stage as large as their opinion of themselves.
 
-- **Good at:** the people. A ruler could lean over the valley as the appetite grows, look away when at war, or go into mourning. Fits the dry tone best.
-- **Weak at:** the valley is small, and the borders between the empires are less clear than on a map.
-- **Would move:** rulers leaning in, the curtain between years, layers shifting as you tilt the phone.
+- **Good at:** the people. A ruler leans in as the appetite grows. Fits the dry tone best.
+- **Weak at:** more is going on than on the engraved map, so the first look takes a little longer.
+- **Would move:** rulers leaning in, carts on open roads, the curtain between years, layers shifting as you tilt the phone.
 
-![Paper theatre](3-theatre.jpg)
+The first version showed only one road clearly, so the stage is now laid out like the map. Two situations: an army on the border in year 6, and a quiet year 3.
+
+![Paper theatre in two situations](theatre-two-situations.jpg)
+
+| What you need to know | Where it is |
+|---|---|
+| Open road | light road with carts, ending at the gate of that court |
+| Closed road | grey road, no carts, red and white barrier |
+| Tension between two empires | the mountains between them: pale, amber, then red, with the number |
+| War | flames and two lines of soldiers on that border |
+| Army coming for you | soldiers in that empire's colour beside the valley, and the yellow warning |
+| The three lamps | three lanterns per empire: lit, flickering or dark |
+| Appetite and strength | bars on the name plate; the mark is where the lamp lights |
+| Would sign your independence | red seal on the name plate |
+| Guarantee | shield in the guarantor's colour, before the palace and on the name plate |
+| Free plot | dashed ring with a sign |
+
+Full size: [army on the border](4-theatre-army.jpg), [quiet year](5-theatre-quiet.jpg), [first version](3-theatre.jpg)
