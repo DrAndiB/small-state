@@ -20,6 +20,13 @@ export function credible(s: State, e: EmpireIx): boolean {
   return holdsGuarantee(s, e) && !atWar(s, e) && emp.strength >= LAMP.free && emp.appetite < LAMP.wants && s.trust >= LAMP.trust;
 }
 
+/** Why a guarantee you hold is worth nothing right now, or null if it counts (or there is none). */
+export function guaranteeFlaw(s: State, e: EmpireIx): 'war' | 'weak' | 'hungry' | 'trust' | null {
+  if (!holdsGuarantee(s, e) || credible(s, e)) return null;
+  const emp = s.empires[e]!;
+  return atWar(s, e) ? 'war' : emp.strength < LAMP.free ? 'weak' : emp.appetite >= LAMP.wants ? 'hungry' : 'trust';
+}
+
 export function lampsOf(s: State, e: EmpireIx): Lamps {
   const emp = s.empires[e]!;
   return {

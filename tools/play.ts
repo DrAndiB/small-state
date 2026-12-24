@@ -63,7 +63,7 @@ for (;;) {
   if (s.empires.some((e) => e.armed)) await shot('army-on-the-border');
   await shot(s.phase === 'envoys' ? 'envoy' : s.phase);
   if (s.phase === 'over') break;
-  if (s.year === 3 && s.phase === 'move') { await tap('[data-empire="0"]'); await inspect('empire sheet'); await shot('empire-sheet'); await tap('[data-go=close]'); }
+  if (s.year === 3 && s.phase === 'move') { await tap(`[data-empire="${Math.max(0, s.empires.findIndex((e) => !e.road))}"]`); await inspect('empire sheet'); await shot('empire-sheet'); await tap('[data-go=close]'); }
   if (s.year === 5 && s.phase === 'move' && s.actionsLeft === 1 && !reloaded) { // phone call in the middle of a year
     reloaded = true; await page.reload(); await shot('resume'); await tap('[data-go=resume]');
     if (JSON.stringify(await saved()) !== JSON.stringify(s)) problems.push('the round changed when the app was closed');

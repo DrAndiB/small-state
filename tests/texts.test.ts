@@ -35,6 +35,8 @@ describe('texts', () => {
   it('has every interface text', () => {
     const keys = all(code('src/ui'), /\bt\('([\w.]+)'/g);
     expect(keys.filter((k) => !(k in ui))).toEqual([]);
+    for (const k of ['war', 'weak', 'hungry', 'trust']) expect(ui).toHaveProperty([`lost.flaw.${k}`]);
+    for (const k of all(readFileSync('src/engine/round.ts', 'utf8'), /what: '(\w+)', d:/g)) expect(ui).toHaveProperty([`points.${k}`]);
     for (const a of AGENDAS) expect(ui).toHaveProperty([`agenda.${a}`]);
     for (const k of Object.keys(envoys.ottoline).filter((x) => x !== 'returned')) expect(ui).toHaveProperty([`deal.${k}`]);
   });

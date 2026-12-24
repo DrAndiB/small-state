@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
-import { DIFFICULTY, LENGTHS } from '../../config/balance.ts';
-import { allLit, EMPIRES, viewOf } from '../engine/index.ts';
+import { CONGRESS, DIFFICULTY, LENGTHS } from '../../config/balance.ts';
+import { allLit, EMPIRES, guaranteeFlaw, viewOf } from '../engine/index.ts';
 import type { Choice, Difficulty, EmpireIx, State } from '../engine/index.ts';
 import { begin, choose, forget, load, logs } from './store.ts';
 import type { Session } from './store.ts';
 import { Lamp, Map } from './map.tsx';
-import { EnvoyPanel, MovePanel, NoteList, Reasons, ReckoningPanel } from './panels.tsx';
-import { landOf, ruler, rulerOf, t } from './text.ts';
+import { EnvoyPanel, MovePanel, NoteList, Points, Reasons, ReckoningPanel, roadGold } from './panels.tsx';
+import { landOf, reason, ruler, rulerOf, t } from './text.ts';
 
 export function App() {
   const [session, setSession] = useState<Session | null>(() => load());
@@ -84,7 +84,7 @@ function Round({ s, go }: { s: State; go: (c: Choice) => void }) {
       {s.phase === 'reckoning' && <ReckoningPanel s={s} go={go} />}
       {s.phase === 'congress' && <section class="panel" data-panel="congress"><header><b>{t('phase.congress')}</b></header>
         <div class="list"><p>{t('congress.need')}</p>{EMPIRES.map((e) => (
-          <div key={e} class={`seal ${s.signatures[e] ? 'yes' : 'no'}`}><b>{rulerOf(s, e).name}</b><span>{t(s.signatures[e] ? 'congress.signed' : 'congress.declined')}</span></div>
+          <div key={e} class={`seal ${s.signatures[e] ? 'yes' : 'no'}`}><b>{rulerOf(s, e).name}</b><span>{t(s.signatures[e] ? 'congress.signed' : 'congress.declined')}</span><div><Points s={s} e={e} /></div></div>
         ))}</div>
         <button class="main" data-go="next" onClick={() => go({ t: 'next' })}>{t('next.congress')}</button></section>}
       {open === 'promises' && <Sheet onClose={() => setOpen(null)}><h2>{t('bar.promises')}</h2>
@@ -115,10 +115,37 @@ function EmpireSheet({ s, e, onClose }: { s: State; e: EmpireIx; onClose: () => 
         return <div key={k}><svg viewBox="-17 -17 34 34"><Lamp kind={k} state={on ? 'on' : flicker ? 'flicker' : 'off'} /></svg><p><b>{t(`lamp.${k}`)}: {t(on ? 'lamp.on' : flicker ? 'lamp.flicker' : 'lamp.off')}</b><br />{t(`lamp.${k}.rule`)}</p></div>;
       })}</div>
       {known && <p>{t('sheet.appetite')} {s.rules.preview === 'exact' ? '' : '≈ '}{v.appetite} · {t('sheet.strength')} {s.rules.preview === 'exact' ? '' : '≈ '}{v.strength}</p>}
-      <p>{[v.road ? t('sheet.road') : t('sheet.noRoad'), v.married && t('sheet.married'), v.debt > 0 && t('sheet.debt', { n: v.debt }), v.grievance > 0 && t('sheet.grievance', { n: v.grievance }), v.guaranteeUntil >= s.year && t('sheet.guarantee', { n: v.guaranteeUntil })].filter(Boolean).join(' · ')}</p>
+      {!v.road && <p class="warn">{t(v.roadClosedBy === null ? 'sheet.noRoad' : 'sheet.noRoadBy', { who: v.roadClosedBy === null ? '' : landOf(s, v.roadClosedBy), land: r.land, n: roadGold(s) })}</p>}
+      <p>{[v.road && t('sheet.road'), v.married && t('sheet.married'), v.debt > 0 && t('sheet.debt', { n: v.debt }), v.grievance > 0 && t('sheet.grievance', { n: v.grievance }), v.guaranteeUntil >= s.year && t('sheet.guarantee', { n: v.guaranteeUntil })].filter(Boolean).join(' · ')}</p>
+      <b>{t(v.signs === null ? 'sheet.congress' : v.signs ? 'sheet.signs' : 'sheet.signsNot')}</b><p class="hint">{t('sheet.congress.rule', { need: CONGRESS.sign })}</p>
+      {s.rules.preview === 'exact' && <Points s={s} e={e} />}
       <b>{t('sheet.why')}</b><Reasons s={s} who={e} what="appetite" /><Reasons s={s} who={e} what="strength" />
     </Sheet>
   );
+}
+
+/** The three lamps of the invader, each with its cause, and what made it hungry over the round. */
+function WhyLost({ s, e }: { s: State; e: EmpireIx }) {
+  const emp = s.empires[e]!;
+  const others = EMPIRES.filter((o) => o !== e);
+  const flawed = others.find((o) => guaranteeFlaw(s, o));
+  const total: Record<string, number> = {};
+  for (const y of s.history) for (const [why, d] of Object.entries(y.why?.[e] ?? {})) total[why] = (total[why] ?? 0) + d;
+  const top = Object.entries(total).filter(([, d]) => d > 0).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  let since = s.history.length - 1;
+  while (since > 0 && allLit(s.history[since - 1]!.lamps[e]!)) since--;
+  const first = s.history[since]!, before = s.history[since - 1];
+  const last = (['wants', 'free', 'unstopped'] as const).filter((k) => before && !before.lamps[e]![k]);
+  return <div class="box">
+    <b>{t('lost.title', { land: landOf(s, e) })}</b>
+    <ul>
+      <li>{t('lost.wants', { n: emp.appetite })}</li>
+      <li>{t('lost.free', { n: emp.strength })}</li>
+      <li>{flawed === undefined ? t('lost.unstopped') : t(`lost.flaw.${guaranteeFlaw(s, flawed)}`, { land: landOf(s, flawed) })}</li>
+    </ul>
+    {last.length > 0 && <p>{t('lost.last', { lamp: last.map((k) => `“${t(`lamp.${k}`)}”`).join(', '), n: first.year })}</p>}
+    {top.length > 0 && <><p>{t('lost.hungry')}</p><div class="chips">{top.map(([why, d]) => <span key={why} class="chip bad">+{d} {reason(why)}</span>)}</div></>}
+  </div>;
 }
 
 function Over({ s, onAgain }: { s: State; onAgain: () => void }) {
@@ -127,6 +154,8 @@ function Over({ s, onAgain }: { s: State; onAgain: () => void }) {
     <main class="over" data-phase="over" data-outcome={s.outcome}>
       <h1>{t(`over.${s.outcome}`, { land })}</h1>
       <p>{t(`over.${s.outcome}.text`, { land, n: s.year })}</p>
+      {s.annexedBy !== null && <WhyLost s={s} e={s.annexedBy} />}
+      {s.outcome === 'protectorate' && <div class="box"><b>{t('lost.signatures')}</b>{EMPIRES.filter((e) => !s.signatures[e]).map((e) => <div key={e} class="unsigned"><i>{rulerOf(s, e).name}</i><Points s={s} e={e} /></div>)}</div>}
       <h2>{t('over.timeline')}</h2>
       <div class="lands"><span />{EMPIRES.map((e) => <b key={e}>{landOf(s, e)}</b>)}<span /></div>
       <div class="timeline">{s.history.map((y) => (

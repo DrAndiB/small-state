@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ACTION, DIFFICULTY, FORTRESS, PROMISE, SPECIAL, TRUST } from '../config/balance.ts';
+import { ACTION, CONGRESS, DIFFICULTY, FORTRESS, PROMISE, SPECIAL, TRUST } from '../config/balance.ts';
 import { BOTS } from '../src/bots/bots.ts';
 import {
-  allActions, allLit, apply, atWar, clone, congressScore, credible, EMPIRES, isLegal, lampsOf, newRound, previewOf, step, viewOf, yearlyDrift,
+  allActions, allLit, apply, atWar, clone, congressPoints, congressScore, credible, EMPIRES, guaranteeFlaw, isLegal, lampsOf, newRound, previewOf, step, viewOf, yearlyDrift,
 } from '../src/engine/index.ts';
 import type { Choice, Difficulty, RulerId, State } from '../src/engine/index.ts';
 
@@ -91,6 +91,38 @@ describe('invasion', () => {
       }
     }
     expect(checked).toBeGreaterThan(200);
+  });
+});
+
+describe('roads', () => {
+  const asked = (): State => { const s = round(CAST, 'easy'); s.phase = 'envoys'; s.envoys = [{ from: 0, kind: 'closeRoad', target: 2, amount: 0, returned: false, variant: 0 }]; return s; };
+  it('a road closes only when you accept, and stays closed until a gift', () => {
+    expect(apply(asked(), { t: 'envoy', i: 0, answer: 'refuse' }).empires[2]!.road).toBe(true);
+    let s = apply(asked(), { t: 'envoy', i: 0, answer: 'accept' });
+    expect(s.empires[2]!.road).toBe(false); expect(viewOf(s)[2]!.roadClosedBy).toBe(0);
+    expect(previewOf(s, { t: 'act', action: { a: 'gift', e: 2 } }).roads).toEqual([{ e: 2, open: true }]);
+    s = apply(s, { t: 'pass' }); expect(s.empires[2]!.road).toBe(false);
+    s.phase = 'move'; s.actionsLeft = 2;
+    s = apply(s, { t: 'act', action: { a: 'gift', e: 2 } });
+    expect(s.empires[2]!.road).toBe(true); expect(viewOf(s)[2]!.roadClosedBy).toBe(null);
+  });
+  it('the offer says beforehand that the road will close', () => {
+    expect(previewOf(asked(), { t: 'envoy', i: 0, answer: 'accept' }).roads).toEqual([{ e: 2, open: false }]);
+  });
+});
+
+describe('explanations', () => {
+  it('name the reason a guarantee does not count exactly when it does not', () => {
+    for (let seed = 1; seed <= 80; seed++) {
+      const s = newRound(seed, { ...DIFFICULTY.normal, years: 12 }); const own = { rng: seed };
+      while (s.phase !== 'over') {
+        step(s, BOTS[1]!.choose(s, own));
+        for (const e of EMPIRES) expect(guaranteeFlaw(s, e) !== null).toBe(s.empires[e]!.guaranteeUntil >= s.year && !credible(s, e));
+      }
+      const end = s.history[s.history.length - 1]!;
+      expect(end.why).toHaveLength(3);
+      if (s.phase === 'over' && s.outcome !== 'annexed') EMPIRES.forEach((e) => expect(s.signatures[e]).toBe(congressPoints(s, e).reduce((a, x) => a + x.d, 0) >= CONGRESS.sign));
+    }
   });
 });
 

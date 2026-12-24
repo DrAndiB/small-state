@@ -1,6 +1,6 @@
 import { LAMP } from '../../config/balance.ts';
 import { allLit, lampsOf } from './core.ts';
-import { clone, step } from './round.ts';
+import { clone, congressScore, step } from './round.ts';
 import type { AgendaId, Choice, EmpireIx, Lamps, RulerId, State } from './types.ts';
 import { EMPIRES } from './types.ts';
 
@@ -21,6 +21,9 @@ export interface EmpireView {
   debt: number;
   grievance: number;
   armed: boolean;
+  roadClosedBy: EmpireIx | null;
+  /** would this court sign your independence today? Hidden on hard. */
+  signs: boolean | null;
   tell: boolean;
 }
 
@@ -36,6 +39,8 @@ export function viewOf(s: State): EmpireView[] {
       agendaTarget: emp.agendaKnown && emp.agenda === 'rival' ? emp.agendaTarget : null,
       guaranteeUntil: emp.guaranteeUntil, road: emp.road, married: emp.married, debt: emp.debt,
       grievance: emp.grievance, armed: emp.armed > 0,
+      roadClosedBy: emp.road ? null : emp.roadClosedBy ?? null,
+      signs: s.rules.preview === 'none' ? null : congressScore(s, e) >= 0,
       tell: s.notes.some((n) => n.key === `tell.${emp.ruler}`) || s.envoys.some((v) => v.from === e && v.kind === 'swan'),
     };
   });
@@ -46,6 +51,8 @@ export interface Preview {
   trust: number;
   empires: { appetite: number; strength: number; lamps: Lamps; changed: (keyof Lamps)[] }[];
   tension: [number, number, number];
+  /** roads that open or close */
+  roads: { e: EmpireIx; open: boolean }[];
 }
 
 /** What a choice does if nobody finds out. The year's end is not played, only the deed itself. */
@@ -59,6 +66,7 @@ export function previewOf(s: State, c: Choice): Preview {
   return {
     gold: t.gold - s.gold,
     trust: t.trust - s.trust,
+    roads: EMPIRES.filter((e) => t.empires[e]!.road !== s.empires[e]!.road).map((e) => ({ e, open: t.empires[e]!.road })),
     tension: t.tension.map((x, i) => x - s.tension[i]!) as [number, number, number],
     empires: EMPIRES.map((e) => {
       const lamps = lampsOf(t, e);

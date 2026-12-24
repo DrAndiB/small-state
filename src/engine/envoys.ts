@@ -104,6 +104,7 @@ export function answerEnvoy(s: State, v: Envoy, answer: Answer): void {
       dropGuarantee(s, v.target!); gold(s, v.amount, 'subsidy'); promise('noGuarantee', v.target); break;
     case 'closeRoad':
       s.empires[v.target!]!.road = false;
+      s.empires[v.target!]!.roadClosedBy = e;
       appetite(s, v.target!, ENVOY.closeRoadTarget, 'roadClosed');
       appetite(s, e, ENVOY.demandAccept, 'demandMet');
       note(s, 'road.closed', { e: v.target });

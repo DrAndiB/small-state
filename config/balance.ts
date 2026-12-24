@@ -4,7 +4,7 @@ import type { BuildingId, Difficulty, RulerId, Rules } from '../src/engine/types
 export const LENGTHS = [8, 12, 14] as const;
 
 export const DIFFICULTY: Record<Difficulty, Omit<Rules, 'years'>> = {
-  easy:   { difficulty: 'easy',   startGold: 45, growth: 0.7,  preview: 'exact',     caught: 0.7, warning: 1,   tell: 1,    revealed: 1 },
+  easy:   { difficulty: 'easy',   startGold: 45, growth: 0.6,  preview: 'exact',     caught: 0.7, warning: 1,   tell: 1,    revealed: 1 },
   normal: { difficulty: 'normal', startGold: 35, growth: 1.05, preview: 'direction', caught: 1.0, warning: 0.5, tell: 0.85, revealed: 0 },
   hard:   { difficulty: 'hard',   startGold: 25, growth: 1.0,  preview: 'none',      caught: 1.2, warning: 0,   tell: 0.4,  revealed: 0 },
 };

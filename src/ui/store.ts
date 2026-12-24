@@ -13,6 +13,8 @@ export interface Session {
 }
 export interface LoggedRound {
   seed: number; version: number; difficulty: Difficulty; years: number; rulers: string[];
+  /** the exact settings, so that a round can be replayed after the balance has changed */
+  rules: State['rules'];
   outcome: Outcome; year: number; annexedBy: string | null; seconds: number; startedAt: string; choices: [Choice, number][];
 }
 
@@ -45,7 +47,7 @@ export function choose(s: Session, c: Choice): Session {
   if (next.state.phase === 'over' && s.state.phase !== 'over') {
     const r = next.state;
     write(LOG, [...logs(), {
-      seed: r.seed, version: r.v, difficulty: r.rules.difficulty, years: r.rules.years, rulers: r.empires.map((e) => e.ruler),
+      seed: r.seed, version: r.v, difficulty: r.rules.difficulty, years: r.rules.years, rulers: r.empires.map((e) => e.ruler), rules: r.rules,
       outcome: r.outcome!, year: r.year, annexedBy: r.annexedBy === null ? null : r.empires[r.annexedBy]!.ruler,
       seconds: next.seconds, startedAt: next.startedAt, choices: next.choices,
     } satisfies LoggedRound]);

@@ -42,6 +42,8 @@ export interface Empire {
   /** last year in which this empire's guarantee of you counts; 0 = none */
   guaranteeUntil: number;
   road: boolean;
+  /** the court that asked for the road to be closed */
+  roadClosedBy?: EmpireIx;
   married: boolean;
   debt: number;
   /** year in which it announced an invasion; 0 = none */
@@ -118,6 +120,8 @@ export interface YearRecord {
   answers: { from: EmpireIx; kind: EnvoyKind; answer: Answer }[];
   actions: Action[];
   events: string[];
+  /** what moved each court's appetite in this year, by reason */
+  why?: Record<string, number>[];
 }
 
 export interface State {

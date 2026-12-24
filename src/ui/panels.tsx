@@ -1,14 +1,18 @@
 import { useState } from 'preact/hooks';
-import { ACTION, PROMISE, RULER } from '../../config/balance.ts';
+import { ACTION, CONGRESS, INCOME, PROMISE, RULER } from '../../config/balance.ts';
 import {
-  allActions, answerBlocked, blocked, brokenBy, costOf, discoveryChance, EMPIRES, envoyBreaks, envoyCost, isOffer, PAIRS, previewOf,
+  allActions, answerBlocked, blocked, brokenBy, congressPoints, costOf, discoveryChance, EMPIRES, envoyBreaks, envoyCost, has, isOffer, PAIRS, previewOf,
 } from '../engine/index.ts';
 import type { Action, Answer, Change, Choice, EmpireIx, Envoy, Note, Pledge, State } from '../engine/index.ts';
 import { envoyText, landOf, noteText, reason, rulerOf, t } from './text.ts';
 
 type Go = (c: Choice) => void;
 const arrow = (d: number): string => (d > 0 ? '▲' : '▼');
-const signed = (d: number): string => (d > 0 ? `+${d}` : `−${Math.abs(d)}`);
+const minus = (d: number): string => (d < 0 ? `−${-d}` : `${d}`);
+const signed = (d: number): string => (d > 0 ? `+${d}` : minus(d));
+
+/** what one open road brings in a year */
+export const roadGold = (s: State): number => INCOME.road + (has(s, 'warehouse') ? INCOME.warehouse : 0);
 
 /** What a choice would do, as far as this difficulty lets you see it. */
 function Effects({ s, c }: { s: State; c: Choice }) {
@@ -31,6 +35,7 @@ function Effects({ s, c }: { s: State; c: Choice }) {
       chips.push({ text: `${landOf(s, e)}: ${t(on ? 'effect.lampOn' : 'effect.lampOff', { lamp: `“${t(`lamp.${k}`)}”` })}`, tone: on ? 'bad' : 'good' });
     }
   }
+  for (const r of p.roads) chips.push({ text: t(r.open ? 'effect.roadOpen' : 'effect.roadClosed', { land: landOf(s, r.e), n: roadGold(s) }), tone: r.open ? 'good' : 'bad' });
   PAIRS.forEach(([a, b], i) => {
     const d = p.tension[i]!;
     if (d) chips.push({ text: `${exact ? signed(d) : arrow(d)} ${t('effect.tension', { a: landOf(s, a), b: landOf(s, b) })}`, tone: 'plain' });
@@ -56,8 +61,8 @@ export function NoteList({ s, notes }: { s: State; notes: Note[] }) {
   );
 }
 
-const deal = (s: State, v: Envoy): string => t(`deal.${v.kind}`, {
-  n: v.kind === 'offerGuarantee' ? envoyCost(v) : v.amount, land: landOf(s, v.from), rival: v.target === undefined ? '' : landOf(s, v.target),
+const deal = (s: State, v: Envoy): string => t(v.kind === 'offerTrade' && !s.empires[v.from]!.road ? 'deal.offerTrade.closed' : `deal.${v.kind}`, {
+  n: v.kind === 'closeRoad' ? roadGold(s) : v.kind === 'offerGuarantee' ? envoyCost(v) : v.amount, land: landOf(s, v.from), rival: v.target === undefined ? '' : landOf(s, v.target),
   years: v.kind === 'subsidy' ? PROMISE.noGuarantee : v.kind in PROMISE ? PROMISE[v.kind as 'lowTolls'] : '',
 });
 
@@ -182,6 +187,15 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
       </div>
     </section>
   );
+}
+
+/** What a court weighs at the congress, and whether that is enough. */
+export function Points({ s, e }: { s: State; e: EmpireIx }) {
+  const list = congressPoints(s, e);
+  return <>
+    <div class="chips">{list.map((x) => <span key={x.what} class={`chip ${x.d >= 0 ? 'good' : 'bad'}`}>{signed(x.d)} {t(`points.${x.what}`)}</span>)}</div>
+    <small>{t('points.sum', { n: minus(list.reduce((a, x) => a + x.d, 0)), need: CONGRESS.sign })}</small>
+  </>;
 }
 
 /** Adds up what moved a value this year, largest first. */

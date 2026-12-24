@@ -55,6 +55,17 @@ Newest first. "Player" is the person this game is made for; they decide after ea
 - One permanent signing key from the first build on, so updates keep the player's rounds.
 - The text edit mode moves to phase 3, when all texts exist. Until then the JSON files can be edited directly.
 
+**Changed after the first rounds on the phone** (version 0.1.2)
+
+The player lost twice and then narrowly won, all on easy. They wanted another round, understood the second loss but not the first, and did not know why one road stayed closed almost from the start.
+
+| Change | Why |
+|---|---|
+| A closed road shows a barrier. Its empire's page says who asked for it, what it costs a year and that a gift or a trade offer opens it again. Envoys name the yearly cost before you agree. | roads close only when the player accepts an envoy's demand, and the game never said so, nor how to undo it |
+| After an annexation the game shows what lit each lamp, which came last, and what made the empire hungry | the first loss was not understood |
+| The congress shows each ruler's sum. On easy and normal, a seal on the map marks who would sign today. | the rule for signing was hidden until the end |
+| Growth of appetite on easy × 0.6 instead of × 0.7 | one win in three, narrowly, where two in three is the target. Three rounds are little evidence; exported rounds will settle it. |
+
 **Known weak points**
 
 - "Wants you" decides most rounds. The third lamp decides few.

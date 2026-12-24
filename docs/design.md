@@ -82,6 +82,8 @@ The characters are always the same, so a returning player knows them. Each ruler
 
 Without a fortress an invasion ends the round. With one, you lose a level and 15 gold, and the invader is weakened.
 
+Roads: all three start open. A road closes only when the player accepts an envoy's demand to close it, and stays closed until that empire gets a gift or its trade offer is accepted. A closed road costs 3 gold a year (6 with a warehouse) and makes its empire hungrier.
+
 After the last year each ruler signs if trust − appetite, plus ties, minus grievances, reaches 12. Two signatures: independent. Fewer: protectorate. Only "independent" counts as a win.
 
 ## Difficulty
@@ -93,7 +95,7 @@ After the last year each ruler signs if trust − appetite, plus ties, minus gri
 | Agendas revealed at the start | one | none | none |
 | Lies discovered | × 0.7 | × 1 | × 1.2 |
 | Starting gold | 45 | 35 | 25 |
-| Growth of appetite | × 0.7 | × 1.05 | × 1.0 |
+| Growth of appetite | × 0.6 | × 1.05 | × 1.0 |
 
 *(phase 3)* Custom mode: length, starting gold, growth, preview, discovery.
 

@@ -6,6 +6,8 @@ import { landOf, rulerOf, t } from './text.ts';
 const AREA = ['M0 0H180V172L0 236Z', 'M180 0H360V236L180 172Z', 'M0 236L180 172L360 236V336H0Z'];
 const LABEL: [number, number][] = [[82, 26], [278, 26], [180, 262]];
 const ROAD = ['M168 150C150 120 120 118 96 104', 'M192 150C210 120 240 118 264 104', 'M180 178C188 200 172 216 180 244'];
+/** where a barrier stands when a road is closed */
+const GATE = ['128 122', '232 122', '183 214'];
 const BORDER: [number, number, number, number][] = [[180, 0, 180, 96], [0, 236, 84, 206], [360, 236, 276, 206]];
 const PLOT: [number, number][] = [[126, 150], [150, 192], [212, 192], [236, 150]];
 
@@ -67,6 +69,7 @@ export function Map({ s, view, onPick }: { s: State; view: EmpireView[]; onPick:
         {view.map((v, e) => (
           <g key={e}>
             <path d={ROAD[e]} class={`road ${v.road ? '' : 'closed'}`} />
+            {!v.road && <g transform={`translate(${GATE[e]})`} class="gate"><path d="M-11 -3H11V3H-11Z" class="bar-white" /><path d="M-7 -3H-2L-5 3H-10ZM3 -3H8L5 3H0Z" class="bar-red" /><path d="M-9 3V9M9 3V9" /></g>}
             {v.road && [0, 1].map((n) => (
               <g key={n} class="cart"><path d="M-5 -4H4V1H-5Z" /><circle cx="-3" cy="2.5" r="1.8" /><circle cx="3" cy="2.5" r="1.8" />
                 <animateMotion dur={`${9 + e * 1.5}s`} begin={`${-n * 5 - e * 2}s`} repeatCount="indefinite" {...{ path: ROAD[e] }} keyPoints={n ? '0;1' : '1;0'} keyTimes="0;1" calcMode="linear" />
@@ -93,6 +96,7 @@ export function Map({ s, view, onPick }: { s: State; view: EmpireView[]; onPick:
             <Lamp kind="unstopped" x={30} y={32} state={v.lamps.unstopped ? 'on' : 'off'} />
             {v.appetite !== null && <g transform="translate(-42 50)"><rect width="84" height="5" class="meter" /><rect width={v.appetite * 0.84} height="5" class="appetite" /><line x1="50.4" x2="50.4" y1="-2" y2="7" class="mark" /></g>}
             {v.strength !== null && <g transform="translate(-42 59)"><rect width="84" height="5" class="meter" /><rect width={v.strength * 0.84} height="5" class="strength" /><line x1="33.6" x2="33.6" y1="-2" y2="7" class="mark" /></g>}
+            {v.signs !== null && <g transform="translate(-70 6)" class={`seal-mark ${v.signs ? 'yes' : 'no'}`}><circle r="8" />{v.signs && <path d="M-3.5 0L-1 3L4 -3" />}</g>}
             {guard && <path d="M0 -8L7 -5V1Q7 6 0 9Q-7 6 -7 1V-5Z" transform="translate(58 6)" class="shield" />}
             {v.armed && <g transform={`translate(58 ${guard ? 30 : 8})`} class="army"><path d="M-9 8L0 -8L9 8Z" /><text y="6">!</text></g>}
           </g>

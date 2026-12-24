@@ -115,6 +115,11 @@ function reckon(s: State): void {
   r.gold = s.gold; r.trust = s.trust;
   r.answers = s.envoys.map((v) => ({ from: v.from, kind: v.kind, answer: v.answer! }));
   r.events = s.notes.map((n) => n.key);
+  r.why = EMPIRES.map((e) => {
+    const sum: Record<string, number> = {};
+    for (const c of s.changes) if (c.who === e && c.what === 'appetite') sum[c.why] = (sum[c.why] ?? 0) + c.d;
+    return sum;
+  });
 }
 
 function invasions(s: State): void {
@@ -144,14 +149,21 @@ function invasions(s: State): void {
   }
 }
 
-/** Positive means this court would sign today. */
-export function congressScore(s: State, e: EmpireIx): number {
+/** What a court weighs before it signs. It signs from CONGRESS.sign points. */
+export function congressPoints(s: State, e: EmpireIx): { what: string; d: number }[] {
   const emp = s.empires[e]!;
-  return s.trust - emp.appetite - CONGRESS.sign
-    + (holdsGuarantee(s, e) ? CONGRESS.guarantee : 0) + (emp.married ? CONGRESS.married : 0)
-    + (emp.ruler === 'casimir' && friendlyDebt(emp.debt) ? CONGRESS.friendlyDebt : 0)
-    - emp.grievance * CONGRESS.grievance - (emp.armed ? CONGRESS.armed : 0);
+  return [
+    { what: 'trust', d: s.trust },
+    { what: 'appetite', d: -emp.appetite },
+    { what: 'guarantee', d: holdsGuarantee(s, e) ? CONGRESS.guarantee : 0 },
+    { what: 'married', d: emp.married ? CONGRESS.married : 0 },
+    { what: 'debt', d: emp.ruler === 'casimir' && friendlyDebt(emp.debt) ? CONGRESS.friendlyDebt : 0 },
+    { what: 'grievance', d: -emp.grievance * CONGRESS.grievance },
+    { what: 'armed', d: emp.armed ? -CONGRESS.armed : 0 },
+  ].filter((x) => x.d || x.what === 'trust' || x.what === 'appetite');
 }
+/** Zero or more means this court would sign today. */
+export const congressScore = (s: State, e: EmpireIx): number => congressPoints(s, e).reduce((a, x) => a + x.d, -CONGRESS.sign);
 
 function congress(s: State): void {
   s.phase = 'congress';
