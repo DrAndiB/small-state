@@ -52,9 +52,11 @@ tap "Continue: year 1" # the round survived
 sleep 8
 shot 6-continued
 
-echo "the app's user: $(adb shell pm list packages -U $app)"
-adb logcat -d | grep "Uncaught remote exception" || true # Android's own services, for information
-if adb logcat -d | grep -E "FATAL EXCEPTION|(chromium|Capacitor/Console).*(Uncaught|Error)"; then echo "the game reported an error"; exit 1; fi
+# Only the game's own log counts: Android's services on the emulator report errors of their own.
+uid=$(adb shell pm list packages -U $app | grep -oE 'uid:[0-9]+' | head -1 | cut -d: -f2)
+adb logcat -d --uid="$uid" > phone/log.txt
+if ! grep -q "Capacitor" phone/log.txt; then echo "the game's log is missing, so this check proves nothing"; exit 1; fi
+if grep -E "FATAL EXCEPTION|(chromium|Capacitor/Console).*(Uncaught|Error)" phone/log.txt; then echo "the game reported an error"; exit 1; fi
 if adb logcat -d | grep "ANR in $app"; then echo "the game stopped responding"; exit 1; fi
 if adb shell dumpsys package $app | grep "android.permission.INTERNET"; then echo "the app asks for the network"; exit 1; fi
 echo "The app starts, plays, keeps its round and has no network permission."

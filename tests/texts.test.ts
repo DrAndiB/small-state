@@ -5,7 +5,11 @@ import news from '../texts/en/news.json';
 import reasons from '../texts/en/reasons.json';
 import rulers from '../texts/en/rulers.json';
 import ui from '../texts/en/ui.json';
+import { DIFFICULTY } from '../config/balance.ts';
+import { newRound } from '../src/engine/index.ts';
+import { drawEnvoys } from '../src/engine/envoys.ts';
 import { AGENDAS, RULERS } from '../src/engine/world.ts';
+import { envoyText } from '../src/ui/text.ts';
 
 const code = (dir: string): string => readdirSync(dir).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
 const engine = code('src/engine');
@@ -31,6 +35,19 @@ describe('texts', () => {
         if (['noGuarantee', 'closeRoad', 'passage', 'subsidy'].includes(kind)) expect(line).toContain('{rival}');
       }
     }
+  });
+  it('never names a price of nothing, and fills every gap in an envoy line', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 400; seed++) {
+      const s = newRound(seed, { ...DIFFICULTY.normal, years: 12 });
+      for (const e of s.empires) { e.appetite = seed % 60; e.grievance = 0; }
+      for (const v of drawEnvoys(s)) for (let variant = 0; variant < 3; variant++) {
+        seen.add(v.kind);
+        const line = envoyText(s, { ...v, variant });
+        expect(line).not.toMatch(/\b0\b|[{}[\]]|undefined/);
+      }
+    }
+    for (const kind of ['tribute', 'loan', 'subsidy', 'offerGuarantee']) expect(seen).toContain(kind);
   });
   it('has every interface text', () => {
     const keys = all(code('src/ui'), /\bt\('([\w.]+)'/g);

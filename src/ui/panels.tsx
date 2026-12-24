@@ -1,10 +1,10 @@
 import { useState } from 'preact/hooks';
 import { ACTION, CONGRESS, INCOME, PROMISE, RULER } from '../../config/balance.ts';
 import {
-  allActions, answerBlocked, blocked, brokenBy, congressPoints, costOf, discoveryChance, EMPIRES, envoyBreaks, envoyCost, has, isOffer, PAIRS, previewOf,
+  allActions, answerBlocked, blocked, brokenBy, congressPoints, costOf, discoveryChance, EMPIRES, envoyBreaks, has, isOffer, PAIRS, previewOf,
 } from '../engine/index.ts';
 import type { Action, Answer, Change, Choice, EmpireIx, Envoy, Note, Pledge, State } from '../engine/index.ts';
-import { envoyText, landOf, noteText, reason, rulerOf, t } from './text.ts';
+import { envoyText, goldIn, landOf, noteText, reason, rulerOf, t } from './text.ts';
 
 type Go = (c: Choice) => void;
 const arrow = (d: number): string => (d > 0 ? '▲' : '▼');
@@ -62,7 +62,7 @@ export function NoteList({ s, notes }: { s: State; notes: Note[] }) {
 }
 
 const deal = (s: State, v: Envoy): string => t(v.kind === 'offerTrade' && !s.empires[v.from]!.road ? 'deal.offerTrade.closed' : `deal.${v.kind}`, {
-  n: v.kind === 'closeRoad' ? roadGold(s) : v.kind === 'offerGuarantee' ? envoyCost(v) : v.amount, land: landOf(s, v.from), rival: v.target === undefined ? '' : landOf(s, v.target),
+  n: v.kind === 'closeRoad' ? roadGold(s) : goldIn(v), land: landOf(s, v.from), rival: v.target === undefined ? '' : landOf(s, v.target),
   years: v.kind === 'subsidy' ? PROMISE.noGuarantee : v.kind in PROMISE ? PROMISE[v.kind as 'lowTolls'] : '',
 });
 
