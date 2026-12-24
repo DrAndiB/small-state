@@ -1,0 +1,214 @@
+{
+  "ottoline": {
+    "tribute": [
+      "Her Majesty is having the winter palace regilded and thought of you. A contribution of {n} gold would show that you had thought of her.",
+      "The Empress asks for {n} gold towards a cabinet for her smaller provinces. She stresses that it has a spare shelf.",
+      "Her Majesty has bought a dinner service for four hundred and finds herself {n} gold short. She does not find herself short often."
+    ],
+    "lowTolls": [
+      "Her Majesty's porcelain pays toll at your bridge by the crate. She would like it to pay less, and for two years.",
+      "The Empress has read your toll table and calls it a very ambitious little document."
+    ],
+    "noFortress": [
+      "Her Majesty hears talk of a fortress and hopes it is only talk. Walls spoil the view she has of you.",
+      "The Empress asks you not to build upwards. She has already had your valley painted as it is."
+    ],
+    "noGuarantee": [
+      "Her Majesty would be hurt to learn that you had asked {rival} for protection. She asks from whom you would need it.",
+      "The Empress collects friends as well, and {rival} is not in the set. Kindly don't add it to yours."
+    ],
+    "closeRoad": [
+      "Carts from {rival} rattle past Her Majesty's summer house. She asks you to close the road, for the sake of the cups.",
+      "The Empress finds the traffic from {rival} common. She would prefer less of it, by which she means none."
+    ],
+    "passage": [
+      "Her Majesty's army would like to cross your valley on its way to {rival}. It promises to use the path.",
+      "Forty thousand guests of the Empress wish to visit {rival} by way of your orchard."
+    ],
+    "loan": [
+      "Her Majesty never borrows. She permits you to be owed {n} gold."
+    ],
+    "subsidy": [
+      "Her Majesty encloses {n} gold and a small wish. You will want nothing from {rival} for a while.",
+      "The Empress would like you to stop writing to {rival}. She has put {n} gold behind the sentiment."
+    ],
+    "offerGuarantee": [
+      "Her Majesty is willing to guarantee your independence for a modest {n} gold. She has never owned one before.",
+      "The Empress offers you her protection. The engraving of the certificate costs {n} gold."
+    ],
+    "offerTrade": [
+      "Her Majesty's merchants wish to use your road, and are prepared to say something nice about it.",
+      "The Empress is ordering in bulk again and needs a road. Yours is the prettiest."
+    ],
+    "offerMarriage": [
+      "Her Majesty has a nephew, a gentle boy who catalogues spoons. She wonders whether you have a niece."
+    ],
+    "swan": [
+      "Her Majesty sends a porcelain swan and asks how many rooms your palace has.",
+      "Her Majesty sends a silver tureen in the shape of your valley. The lid fits perfectly.",
+      "Her Majesty sends a music box, and a gentleman to measure the ballroom."
+    ],
+    "returned": [
+      "Her Majesty assumes that last year's letter was eaten by a horse. She has had it copied out, with an improvement.",
+      "The Empress does not repeat herself. This is therefore a new demand that happens to look familiar."
+    ]
+  },
+  "casimir": {
+    "tribute": [
+      "The Prince is not asking for {n} gold. He is asking whether you would enjoy having given it.",
+      "The Prince has founded an order of chivalry and you are its first member. The fee is {n} gold.",
+      "There has been a misunderstanding between the Prince and his tailor. It amounts to {n} gold."
+    ],
+    "lowTolls": [
+      "The Prince's creditors travel through your valley to reach him, and he is ashamed of what you charge them. Low tolls for two years would restore his honour.",
+      "The Prince asks for lower tolls. He doesn't pay them, but he hates to see it done."
+    ],
+    "noFortress": [
+      "The Prince begs you not to waste money on a fortress. Money can be wasted on so many livelier things.",
+      "A fortress suggests distrust, says the Prince. He asks you to leave that to his bankers."
+    ],
+    "noGuarantee": [
+      "The Prince hears that {rival} vouches for people. He would rather you kept your credit in the family.",
+      "Please accept nothing from {rival}, writes the Prince. He once did, and they have written to him monthly since."
+    ],
+    "closeRoad": [
+      "A bailiff from {rival} has been seen on your road. The Prince would like there to be no road.",
+      "The Prince asks you to close the way to {rival}. He is not at home, should anyone enquire."
+    ],
+    "passage": [
+      "The Prince's army needs to cross your valley to reach {rival}. It will be quick, as it is paid by the day.",
+      "The Prince asks leave to march on {rival} through your fields. He will settle the damage at a later date."
+    ],
+    "loan": [
+      "The Prince admires your roads, your bridges and your treasury. He would like to borrow {n} gold and will not insult you with a receipt.",
+      "The Prince regards your loan as a friendship. He does not keep accounts with friends, and needs {n} gold.",
+      "For {n} gold the Prince would name a regiment after you. For the regiment itself he has another lender in mind.",
+      "The Prince has a sure thing in tulips. He requires only {n} gold and your discretion."
+    ],
+    "subsidy": [
+      "The Prince has come into {n} gold and wishes to see it in good hands, briefly. In return, stay away from {rival}.",
+      "Here are {n} gold, with the Prince's love. He asks that you not enquire whose they are, and not speak to {rival}."
+    ],
+    "offerGuarantee": [
+      "The Prince guarantees your independence with everything he owns. The paperwork is {n} gold, which he also doesn't own.",
+      "The Prince gives you his word. It has been given before, but for {n} gold he will have it renewed."
+    ],
+    "offerTrade": [
+      "The Prince wants to trade with you. He has many goods in his cellar that he would like to see leave the country.",
+      "The Prince's merchants would like the use of your road, preferably at night."
+    ],
+    "offerMarriage": [
+      "The Prince offers you a cousin in marriage. She is charming, well read and entirely unencumbered, which is rare in the family."
+    ],
+    "swan": [
+      "The Prince sends a gift. The bill is addressed to you."
+    ],
+    "returned": [
+      "The Prince took your silence for generosity. He has already spent it.",
+      "The Prince quite understands that you needed time. Time, he regrets to say, bears interest."
+    ]
+  },
+  "radomir": {
+    "tribute": [
+      "The Grand Duke's cavalry has worn out its parade boots. He suggests {n} gold, or a parade in your valley.",
+      "The Grand Duke collects {n} gold from every neighbour he has not defeated. There are only three of you, so please be punctual.",
+      "The Grand Duke would like {n} gold for a statue. It will show him looking in your direction."
+    ],
+    "lowTolls": [
+      "The Grand Duke's cannon pay toll by weight. He finds this disrespectful to the larger ones.",
+      "The Grand Duke wants low tolls for two years. He would have sent a general to ask, but the general is still paying at the bridge."
+    ],
+    "noFortress": [
+      "The Grand Duke asks you not to build a fortress. He does not trust himself."
+    ],
+    "noGuarantee": [
+      "The Grand Duke asks you not to shelter behind {rival}. He says it is like going to a ball with one's aunt.",
+      "If you take a guarantee from {rival}, the Grand Duke will have to beat them first. He asks you to spare him the detour."
+    ],
+    "closeRoad": [
+      "The Grand Duke objects to the carts from {rival}. They are neither in step nor in uniform.",
+      "Close the road to {rival}, says the Grand Duke. He wants to see whether they do anything about it."
+    ],
+    "passage": [
+      "The Grand Duke is marching on {rival} and your valley lies on the way. There will be music.",
+      "The Grand Duke asks for passage to {rival}. His officers have been told not to sigh at your garrison."
+    ],
+    "loan": [
+      "The Grand Duke's war is going splendidly and costs {n} gold more than splendidly was budgeted for."
+    ],
+    "subsidy": [
+      "The Grand Duke pays {n} gold for a neighbour who keeps clear of {rival}. He calls this strategy, and is proud of it.",
+      "Here are {n} gold. The Grand Duke wishes {rival} to feel lonely."
+    ],
+    "offerGuarantee": [
+      "The Grand Duke will guarantee your independence for {n} gold. He hopes with all his heart that somebody tests it.",
+      "The Grand Duke offers his protection at {n} gold. He would do it for nothing, but the drummers wouldn't."
+    ],
+    "offerTrade": [
+      "The Grand Duke wishes to buy your cheese for the army. It is said to keep, and to stop a bullet.",
+      "The Grand Duke will use your road for trade. He asks which bridge would bear a siege train, purely out of interest in bridges."
+    ],
+    "offerMarriage": [
+      "The Grand Duke has a sister who fences. He offers her hand and advises you to accept with both of yours."
+    ],
+    "swan": [
+      "The Grand Duke sends a cannon as a gift. It arrives pointing at you, which he says is the usual way round."
+    ],
+    "returned": [
+      "The Grand Duke waited a year for your answer. He used the time to drill.",
+      "The Grand Duke mistakes delay for courage and is pleasantly surprised. The demand has grown accordingly."
+    ]
+  },
+  "florian": {
+    "tribute": [
+      "His Majesty is printing his essay on generosity and lacks {n} gold for the binding. He is sure you see the opportunity.",
+      "The King believes that all wealth belongs to mankind. He offers to receive {n} gold on its behalf.",
+      "His Majesty is founding an academy of universal reason. Your share comes to {n} gold, by reason."
+    ],
+    "lowTolls": [
+      "A toll, writes His Majesty, is a wall made of coins. He asks you to lower yours for two years, and encloses the chapter.",
+      "The King has proved that tolls are contrary to nature. His own are exempt, being cultural."
+    ],
+    "noFortress": [
+      "His Majesty asks you to renounce fortresses for the sake of perpetual peace. He will keep his own as a warning to others.",
+      "Every fortress is an argument lost, writes the King. He would like you not to win any."
+    ],
+    "noGuarantee": [
+      "His Majesty is pained by the thought of a treaty with {rival}. He had planned to cite you as an unaligned example.",
+      "The King asks you to accept no protection from {rival}. A free people, he writes, is protected by its footnotes."
+    ],
+    "closeRoad": [
+      "His Majesty has learned what {rival} does to its peasants and asks you to close the road. His own peasants are in the appendix.",
+      "Trade with {rival} is morally impossible, writes the King. He will take over the orders himself."
+    ],
+    "passage": [
+      "His Majesty is compelled to bring peace to {rival} and needs your road for it. The peace has eighty cannon.",
+      "The King requests passage towards {rival}. The army will discuss its presence with your farmers in small groups."
+    ],
+    "loan": [
+      "His Majesty considers money a fiction. He would like to borrow {n} gold of it."
+    ],
+    "subsidy": [
+      "His Majesty awards you his prize for political virtue, worth {n} gold. Laureates do not sign treaties with {rival}.",
+      "The King sends {n} gold for your schools. The pupils should learn early to refuse things from {rival}."
+    ],
+    "offerGuarantee": [
+      "His Majesty wishes to guarantee your independence and to be thanked for it in print. The printing costs {n} gold.",
+      "The King offers a guarantee, a preface and a portrait of himself. Together they come to {n} gold."
+    ],
+    "offerTrade": [
+      "His Majesty believes in the free exchange of ideas and, on closer reading, of wool.",
+      "The King's merchants wish to use your road. Each of them has been issued with a pamphlet."
+    ],
+    "offerMarriage": [
+      "His Majesty holds marriage to be a contract between equals. He would nevertheless like his cousin to marry you."
+    ],
+    "swan": [
+      "His Majesty sends his collected essays. There is a chapter about you, and it is in the past tense."
+    ],
+    "returned": [
+      "His Majesty has published your silence, with commentary. The second edition asks for more.",
+      "The King thanks you for the time to reflect. He has reflected upwards."
+    ]
+  }
+}

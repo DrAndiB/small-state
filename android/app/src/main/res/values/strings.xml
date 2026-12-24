@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Small State</string>
+    <string name="title_activity_main">Small State</string>
+    <string name="package_name">lu.andreasbraun.smallstate</string>
+    <string name="custom_url_scheme">lu.andreasbraun.smallstate</string>
+</resources>

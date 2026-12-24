@@ -1,0 +1,221 @@
+import { useState } from 'preact/hooks';
+import { ACTION, PROMISE, RULER } from '../../config/balance.ts';
+import {
+  allActions, answerBlocked, blocked, brokenBy, costOf, discoveryChance, EMPIRES, envoyBreaks, envoyCost, isOffer, PAIRS, previewOf,
+} from '../engine/index.ts';
+import type { Action, Answer, Change, Choice, EmpireIx, Envoy, Note, Pledge, State } from '../engine/index.ts';
+import { envoyText, landOf, noteText, reason, rulerOf, t } from './text.ts';
+
+type Go = (c: Choice) => void;
+const arrow = (d: number): string => (d > 0 ? '▲' : '▼');
+const signed = (d: number): string => (d > 0 ? `+${d}` : `−${Math.abs(d)}`);
+
+/** What a choice would do, as far as this difficulty lets you see it. */
+function Effects({ s, c }: { s: State; c: Choice }) {
+  const mode = s.rules.preview;
+  if (mode === 'none') return null;
+  const p = previewOf(s, c);
+  const exact = mode === 'exact';
+  const chips: { text: string; tone: 'good' | 'bad' | 'plain' }[] = [];
+  const put = (d: number, label: string, goodWhenUp: boolean): void => {
+    if (d) chips.push({ text: `${exact ? signed(d) : arrow(d)} ${label}`, tone: d > 0 === goodWhenUp ? 'good' : 'bad' });
+  };
+  if (c.t === 'act' && c.action.a === 'guarantee' && exact && s.empires[c.action.e]!.guaranteeUntil === 0 && !p.empires.some((e) => e.changed.length || e.appetite)) {
+    chips.push({ text: t('effect.refused'), tone: 'bad' });
+  }
+  for (const e of EMPIRES) {
+    put(p.empires[e]!.appetite, `${landOf(s, e)}: ${t('effect.appetite')}`, false);
+    if (p.empires[e]!.strength) chips.push({ text: `${exact ? signed(p.empires[e]!.strength) : arrow(p.empires[e]!.strength)} ${landOf(s, e)}: ${t('effect.strength')}`, tone: 'plain' });
+    if (exact) for (const k of p.empires[e]!.changed) {
+      const on = p.empires[e]!.lamps[k];
+      chips.push({ text: `${landOf(s, e)}: ${t(on ? 'effect.lampOn' : 'effect.lampOff', { lamp: `“${t(`lamp.${k}`)}”` })}`, tone: on ? 'bad' : 'good' });
+    }
+  }
+  PAIRS.forEach(([a, b], i) => {
+    const d = p.tension[i]!;
+    if (d) chips.push({ text: `${exact ? signed(d) : arrow(d)} ${t('effect.tension', { a: landOf(s, a), b: landOf(s, b) })}`, tone: 'plain' });
+  });
+  put(p.trust, t('effect.trust'), true);
+  return <div class="chips">{chips.map((x) => <span key={x.text} class={`chip ${x.tone}`}>{x.text}</span>)}</div>;
+}
+
+const Breaks = ({ s, list }: { s: State; list: Pledge[] }) => (
+  <>{list.map((p) => <p key={`${p.kind}${p.to}`} class="warn">{t('move.breaks', { land: landOf(s, p.to) })}</p>)}</>
+);
+
+export function NoteList({ s, notes }: { s: State; notes: Note[] }) {
+  return (
+    <ul class="notes">
+      {notes.map((n, i) => (
+        <li key={i} class={/^(invasion\.(ann|sie)|found|promise\.broken|war\.starts)/.test(n.key) ? 'loud' : ''}>
+          {noteText(s, n)}
+          {n.key === 'did.gather' && <small>{t(`agenda.${n.what}`, { rival: n.f === undefined ? '' : landOf(s, n.f) })}</small>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const deal = (s: State, v: Envoy): string => t(`deal.${v.kind}`, {
+  n: v.kind === 'offerGuarantee' ? envoyCost(v) : v.amount, land: landOf(s, v.from), rival: v.target === undefined ? '' : landOf(s, v.target),
+  years: v.kind === 'subsidy' ? PROMISE.noGuarantee : v.kind in PROMISE ? PROMISE[v.kind as 'lowTolls'] : '',
+});
+
+export function EnvoyPanel({ s, go }: { s: State; go: Go }) {
+  const [picked, setPicked] = useState<Answer | null>(null);
+  const i = s.envoys.findIndex((v) => !v.answer);
+  const v = s.envoys[i];
+  if (!v) return null;
+  const offer = isOffer(v.kind);
+  const answers: Answer[] = ['refuse', 'stall', 'accept'];
+  const why = answers.map((a) => answerBlocked(s, v, a));
+  return (
+    <section class="panel envoy" data-panel="envoy">
+      <header><b>{t('envoy.from', { ruler: rulerOf(s, v.from).name, land: landOf(s, v.from) })}</b><span>{t('envoy.count', { i: i + 1 })}</span></header>
+      <blockquote>{envoyText(s, v)}</blockquote>
+      <p class="deal">{deal(s, v)}</p>
+      <div class="detail">
+        {picked === null ? <p class="hint">{v.returned ? t('envoy.returned') : t(offer ? 'envoy.stallOffer' : 'envoy.stallHint')}</p> : <>
+          <Effects s={s} c={{ t: 'envoy', i, answer: picked }} />
+          {picked === 'accept' && <Breaks s={s} list={envoyBreaks(s, v)} />}
+        </>}
+        {why[2] && <p class="hint">{t('answer.accept')}: {t(`block.${why[2]}`)}</p>}
+      </div>
+      <div class="row three">
+        {answers.map((a, k) => (
+          <button key={a} disabled={!!why[k]} class={picked === a ? 'chosen' : ''} data-answer={a}
+            onClick={() => { if (picked === a || s.rules.preview === 'none') { setPicked(null); go({ t: 'envoy', i, answer: a }); } else setPicked(a); }}>
+            {picked === a ? `✓ ${t(`answer.${a}`)}` : t(`answer.${a}`)}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+const TABS: Record<string, Action['a'][]> = {
+  diplomacy: ['gift', 'guarantee', 'marriage', 'lend'],
+  intrigue: ['gather', 'sell', 'blackmail', 'forge', 'rebels'],
+  valley: ['tolls', 'build'],
+};
+const RISK: Partial<Record<Action['a'], number>> = {
+  gather: ACTION.gather.found, sell: ACTION.sell.found, forge: ACTION.forge.found, rebels: ACTION.rebels.found, lend: ACTION.lend.found,
+};
+
+function label(s: State, a: Action): string {
+  switch (a.a) {
+    case 'sell': { const card = s.secrets.find((x) => x.id === a.secret)!; return t('sell.to', { land: landOf(s, card.about), rival: landOf(s, a.to) }); }
+    case 'blackmail': return landOf(s, s.secrets.find((x) => x.id === a.secret)!.about);
+    case 'forge': return t('forge.to', { land: landOf(s, a.from), rival: landOf(s, a.to) });
+    case 'tolls': return t(`tolls.${a.level}`);
+    case 'build': return a.b === 'fortress' ? t('building.fortress.level', { n: s.fortress + 1 }) : t(`building.${a.b}`);
+    default: return landOf(s, a.e);
+  }
+}
+const sameKind = (list: Action[]): Action[] => { // two cards about the same court are one option
+  const seen = new Set<string>();
+  return list.filter((a) => { const k = a.a === 'blackmail' ? JSON.stringify(a) : JSON.stringify({ ...a }); if (seen.has(k)) return false; seen.add(k); return true; });
+};
+
+export function MovePanel({ s, go }: { s: State; go: Go }) {
+  const [tab, setTab] = useState('diplomacy');
+  const [kind, setKind] = useState<Action['a'] | null>(null);
+  const [pick, setPick] = useState<Action | null>(null);
+  const all = allActions(s);
+  const of = (k: Action['a']): Action[] => sameKind(all.filter((a) => a.a === k));
+  const back = (): void => { if (pick) setPick(null); else setKind(null); };
+  const left = <span>{s.actionsLeft === 1 ? t('move.leftOne') : t('move.left', { n: s.actionsLeft })}</span>;
+
+  if (!kind) return (
+    <section class="panel move" data-panel="move">
+      <header><b>{t('phase.move')}</b>{left}</header>
+      <nav class="tabs">{Object.keys(TABS).map((k) => <button key={k} class={tab === k ? 'chosen' : ''} data-tab={k} onClick={() => setTab(k)}>{t(`tab.${k}`)}</button>)}</nav>
+      <div class="list">
+        {TABS[tab]!.map((k) => {
+          const options = of(k);
+          const reasons = options.map((a) => blocked(s, a));
+          const none = options.length === 0 ? 'secret' : reasons.every(Boolean) ? reasons[0]! : null;
+          const cost = k === 'build' || !options[0] ? 0 : costOf(options[0]);
+          return (
+            <button key={k} class="item" disabled={!!none} data-action={k} onClick={() => setKind(k)}>
+              <b>{t(`action.${k}`)}</b>{cost > 0 && <i>{cost}</i>}
+              <small>{none ? t(`block.${none}`) : t(`action.${k}.text`, { need: `${Math.min(...s.empires.map((e) => RULER[e.ruler].guaranteeTrust))}–${Math.max(...s.empires.map((e) => RULER[e.ruler].guaranteeTrust))}` })}</small>
+            </button>
+          );
+        })}
+      </div>
+      <button class="quiet" data-go="pass" onClick={() => go({ t: 'pass' })}>{t('move.end')}</button>
+    </section>
+  );
+
+  const risk = RISK[kind];
+  return (
+    <section class="panel move" data-panel="target">
+      <header><b>{t(`action.${kind}`)}</b>{left}</header>
+      <div class="list">
+        {of(kind).map((a) => {
+          const no = blocked(s, a);
+          const on = pick !== null && JSON.stringify(pick) === JSON.stringify(a);
+          const cost = costOf(a);
+          return (
+            <button key={JSON.stringify(a)} class={`item ${on ? 'chosen' : ''}`} disabled={!!no} data-option={JSON.stringify(a)} onClick={() => setPick(a)}>
+              <b>{label(s, a)}</b>{cost > 0 && <i>{cost}</i>}
+              {a.a === 'build' && <small>{t(`building.${a.b}.text`)}</small>}
+              {a.a === 'guarantee' && !no && <small>{t('effect.trust')} {RULER[s.empires[a.e]!.ruler].guaranteeTrust}</small>}
+              {no && <small>{t(`block.${no}`)}</small>}
+              {on && <>
+                <Effects s={s} c={{ t: 'act', action: a }} />
+                {a.a === 'build' && a.b === 'fortress' && <Breaks s={s} list={brokenBy(s, { kind: 'noFortress' })} />}
+                {a.a === 'tolls' && a.level > 0 && <Breaks s={s} list={brokenBy(s, { kind: 'lowTolls' })} />}
+                {a.a === 'guarantee' && <Breaks s={s} list={brokenBy(s, { kind: 'noGuarantee', target: a.e })} />}
+                {risk !== undefined && !(a.a === 'lend' && !(s.war && (s.war.a === a.e || s.war.b === a.e))) && (
+                  <p class="hint">{s.rules.preview === 'exact' ? t('move.risk', { n: Math.round(100 * discoveryChance(s, risk, a.a === 'forge')) }) : t('move.riskVague')}</p>
+                )}
+              </>}
+            </button>
+          );
+        })}
+      </div>
+      <div class="row two">
+        <button onClick={back}>{t('move.back')}</button>
+        <button class="main" disabled={!pick} data-go="do" onClick={() => { if (pick) { go({ t: 'act', action: pick }); setPick(null); setKind(null); } }}>{t('move.do')}</button>
+      </div>
+    </section>
+  );
+}
+
+/** Adds up what moved a value this year, largest first. */
+export function reasonsFor(changes: Change[], who: EmpireIx | 'you', what: Change['what']): { why: string; d: number }[] {
+  const m = new Map<string, number>();
+  for (const c of changes) if (c.who === who && c.what === what) m.set(c.why, (m.get(c.why) ?? 0) + c.d);
+  return [...m].map(([why, d]) => ({ why, d })).filter((x) => x.d).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+}
+export function Reasons({ s, who, what, max = 9 }: { s: State; who: EmpireIx | 'you'; what: Change['what']; max?: number }) {
+  const list = reasonsFor(s.changes, who, what).slice(0, max);
+  const exact = s.rules.preview === 'exact' || who === 'you';
+  const upIsGood = who === 'you';
+  return <div class="chips">{list.map((x) => (
+    <span key={x.why} class={`chip ${what === 'strength' ? 'plain' : x.d > 0 === upIsGood ? 'good' : 'bad'}`}>{exact ? signed(x.d) : arrow(x.d)} {reason(x.why)}</span>
+  ))}</div>;
+}
+
+export function ReckoningPanel({ s, go }: { s: State; go: Go }) {
+  const invaded = s.notes.some((n) => n.key === 'invasion.siege' || n.key === 'invasion.annexed');
+  return (
+    <section class="panel" data-panel="reckoning">
+      <header><b>{t('phase.reckoning')}</b></header>
+      <div class="list">
+        {!invaded && <p class="calm">{t('reckon.safe')}</p>}
+        <NoteList s={s} notes={s.notes} />
+        {EMPIRES.map((e) => reasonsFor(s.changes, e, 'appetite').length > 0 && (
+          <div key={e} class="why"><b>{landOf(s, e)}</b><Reasons s={s} who={e} what="appetite" max={4} /></div>
+        ))}
+        <div class="why"><b>{t('reckon.income')}</b><Reasons s={s} who="you" what="gold" /></div>
+        <div class="why"><b>{t('reckon.trust')}</b><Reasons s={s} who="you" what="trust" /></div>
+      </div>
+      <button class="main" data-go="next" onClick={() => go({ t: 'next' })}>
+        {t(s.outcome === 'annexed' ? 'next.annexed' : s.year >= s.rules.years ? 'next.last' : 'next.reckoning')}
+      </button>
+    </section>
+  );
+}

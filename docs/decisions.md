@@ -1,0 +1,64 @@
+# Decisions
+
+Newest first. "Player" is the person this game is made for; they decide after each phase.
+
+## Phases
+
+1. Is it fun? (built, waiting for feedback) 2. Look 3. Full game 4. Release
+
+## 24 December 2026, phase 1
+
+**Agreed with the player**
+
+- Accepting a demand can be a promise that can be broken later. At most three are open, always listed.
+- One picture instead of separate map and valley screens.
+- Only "independent" is a win. Protectorate is counted separately.
+- A very good player should still lose about one normal round in four.
+- The five rule changes below.
+- The phone version is an APK from GitHub Releases. No web page.
+- Good visuals matter. They get their own phase before the full game is built.
+- Music can be composed with the MuseScore workflow on the PC (phase 3).
+
+**Rule changes to the first brief**
+
+| Change | Why |
+|---|---|
+| Guarantees expire, and only count from a court that is at peace, strong and not hungry itself | two permanent guarantees would have switched off every invasion |
+| Borders have tension; letters and secrets raise it | the brief did not say why empires go to war |
+| Empires act before the player moves, never between the move and the invasion check | a war could otherwise end and the player lose without a chance to react |
+| With a warning, the empire announces when all three lamps light up and comes a year later if they still are | "a year's warning" contradicted "invades when all three are lit" |
+| Stalling costs appetite, and the demand returns larger | it was always the best answer |
+
+**Changed while building, because of the simulation**
+
+| Change | Why |
+|---|---|
+| Hidden agendas drawn per round | the rulers' characters are fixed, so after one round nothing would be hidden |
+| Gifts lose value when repeated | "always send a gift" won 99% of normal rounds |
+| Giving in to one court whets the others' appetite | accepting everything was nearly free |
+| Pressure rises over the round, scaled to its length | without it the end was easier than the middle, and length was a hidden difficulty setting |
+| The first lamp flickers from 46 | on hard, the lamps alone said too little to play well |
+| Calmer start, steeper end | too many rounds were lost in the first three years |
+| Toll house gives 13 gold instead of 8 | nobody built it |
+| Casimir no longer loses appetite while in moderate debt, he only stops at 50 | his presence made rounds much easier |
+
+**Names**
+
+- Baldric becomes Halvard: English readers think of Baldrick from Blackadder.
+- Tarn is a French river and department; Anselm's land needs a new name in phase 3.
+
+**Technology**
+
+- TypeScript, Vite, Capacitor as proposed. Preact for the panels, SVG for the map, no game engine.
+- A save is the state plus every choice with its thinking time. The same record is the round log.
+- The app has no network permission.
+- One permanent signing key from the first build on, so updates keep the player's rounds.
+- The text edit mode moves to phase 3, when all texts exist. Until then the JSON files can be edited directly.
+
+**Known weak points**
+
+- "Wants you" decides most rounds. The third lamp decides few.
+- The fortress hardly raises the chance of winning, and the toll house is still rarely built.
+- Playing as a pure liar never works on normal.
+- The skilled computer player leaves about one action in six unused.
+- Computer players say nothing about how hard a round feels to a person. The difficulty is a guess until rounds are logged.

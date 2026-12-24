@@ -1,0 +1,34 @@
+{
+  "ottoline": {
+    "name": "Empress Ottoline",
+    "short": "Ottoline",
+    "land": "Vardenmark",
+    "character": "Annexes provinces the way others collect porcelain. She rarely uses them but can't bear a gap in the set.",
+    "how": "Winning land elsewhere calms her for a year. Then it makes her hungrier.",
+    "tell": "Sends a charming gift the year before she comes."
+  },
+  "casimir": {
+    "name": "Prince Casimir",
+    "short": "Casimir",
+    "land": "Low Auer",
+    "character": "Has financed three wars on credit and is looking for a fourth lender.",
+    "how": "While he owes you a moderate sum, he leaves you alone. Above 48 gold, invading is cheaper than repaying.",
+    "tell": "His compliments grow with his debt."
+  },
+  "radomir": {
+    "name": "Grand Duke Radomir",
+    "short": "Radomir",
+    "land": "Tresk",
+    "character": "Has the best army on the continent and nobody left to impress with it.",
+    "how": "Wants glory, not land. Peace bores him, and a fortress attracts him.",
+    "tell": "Praises your walls."
+  },
+  "florian": {
+    "name": "King Florian the Enlightened",
+    "short": "Florian",
+    "land": "Montreval",
+    "character": "Writes essays on perpetual peace between campaigns.",
+    "how": "Needs a respectable pretext. Trust of 65 or more denies him one, below 50 supplies it.",
+    "tell": "Publishes a pamphlet about you."
+  }
+}

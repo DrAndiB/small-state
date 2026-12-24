@@ -1,0 +1,103 @@
+{
+  "round.begins": [
+    "You have inherited a valley, three neighbours and a chair that wobbles. The chair is the least of it.",
+    "Your predecessor ruled for forty years by never being at home. You have decided to try something else.",
+    "The crown fits, more or less. Three courts have already asked for its measurements."
+  ],
+  "war.starts": [
+    "{e} and {f} are at war. Both sides regret it and have brought bands.",
+    "War between {e} and {f}. The cause was an insult that nobody can now remember exactly.",
+    "{e} has crossed the border of {f}, by mistake, with sixty thousand men."
+  ],
+  "war.goes": [
+    "The war goes on. {e} has the better of it, and {f} has the better excuses.",
+    "{e} reports a victory over {f}. {f} reports a planned change of position.",
+    "{e} is winning, slowly. {f} is losing with great dignity."
+  ],
+  "war.won": [
+    "{e} has beaten {f} outright. Its army is on the way home and has nothing planned.",
+    "{f} has signed whatever {e} put on the table. {e} is now looking around for another table."
+  ],
+  "war.exhausted": [
+    "{e} and {f} have made peace, having run out of everything else.",
+    "The war between {e} and {f} ends in a draw. Both have ordered triumphal arches."
+  ],
+  "ruler.died": [
+    "{what} is dead, of a surfeit of eel. The heir is {eRuler}, who knows nothing about you and would like to keep it that way.",
+    "{what} has died in the middle of a sentence. {eRuler} has inherited the throne and finished it."
+  ],
+  "inn.secret": [
+    "A traveller at your inn talked in his sleep. You now know something about {e}.",
+    "A courier from {e} left the inn in a hurry, and his bag less so."
+  ],
+  "inn.leak": [
+    "Your own steward drank at your own inn. {e} is remarkably well informed this year.",
+    "The walls at the inn are thin. {e} thanks you for the acoustics."
+  ],
+  "tell.casimir": [
+    "Prince Casimir has written you a sonnet. It rhymes your name with 'solvent'.",
+    "Prince Casimir calls you the brother he never had to repay."
+  ],
+  "tell.radomir": [
+    "Grand Duke Radomir has studied your fortress through a telescope. He is delighted.",
+    "Grand Duke Radomir has had your walls built in wood at home, to scale, and knocks them down on Sundays."
+  ],
+  "tell.florian": [
+    "King Florian has published 'On the Unhappy Condition of Certain Small Valleys'. It names no names and includes a map.",
+    "King Florian's new pamphlet asks whether a people can be freed against its will. He finds that it can."
+  ],
+  "quiet.court": [
+    "Nothing has happened. The courts of Europe deny any involvement.",
+    "A quiet winter. Three ambassadors complained about the soup, which counts as harmony."
+  ],
+  "quiet.valley": [
+    "The harvest was good and the bridge held. Your historian is asking for a transfer.",
+    "The mill turned all year. Nobody abroad has remarked on it, which is how you like it."
+  ],
+  "invasion.announced": [
+    "{e} has begun to assemble an army on your border, and calls it a picnic.",
+    "{e} has ordered maps of your valley, in large numbers and on stout paper."
+  ],
+  "invasion.off": [
+    "{e} has sent its army home again. It was an exercise, and always had been.",
+    "The army on the border of {e} is packing up its picnic."
+  ],
+  "invasion.siege": [
+    "{e} came, and your fortress held. The walls are gone, the flag is still up, and both sides are writing memoirs."
+  ],
+  "invasion.annexed": [
+    "{e} has marched in. The gate was painted only last week.",
+    "{e} has annexed you between breakfast and lunch. Lunch was served on time."
+  ],
+  "promise.kept": [
+    "You kept your promise to {e}. The court had made no provision for this and is moved.",
+    "Your promise to {e} has run its course unbroken. Two historians have asked to see it."
+  ],
+  "promise.broken": [
+    "You broke your promise to {e}. The original has been framed there."
+  ],
+  "guarantee.dropped": [
+    "The guarantee from {e} has been returned with thanks. The thanks were not returned."
+  ],
+  "road.reopened": ["The road to {e} is open again."],
+  "road.closed": ["The road to {e} is closed. The carts turn round with a certain emphasis."],
+  "did.gift": ["Your gift has arrived in {e}. It has been weighed and then admired."],
+  "did.guarantee": ["{e} guarantees your independence, this year and next."],
+  "did.guaranteeRefused": ["{e} declines to guarantee anything, with a great deal of warmth."],
+  "did.marriage": ["The wedding with {e} went well. Both families counted the silver afterwards."],
+  "did.lend": ["The gold has left for {e}. Officially it is cheese."],
+  "did.gather": ["Your agent is back from {e} with a secret and a cold."],
+  "did.sell": ["{f} has bought what you know about {e}, and is drafting something sharp."],
+  "did.blackmail": ["{e} has understood your letter perfectly. It will be polite for a while, and will not forget."],
+  "did.forge": ["The letter has reached {f}. It is the rudest thing {e} never wrote."],
+  "did.rebels": ["In the hills of {e} there are suddenly a great many well-dressed bandits."],
+  "did.tolls": ["The new toll table is up at the bridge."],
+  "did.build": ["The builders have finished, and only slightly to one side."],
+  "found.loan": ["{e} has found out who is paying for the army of {f}."],
+  "found.spy": ["Your agent was recognised in {e}. He had signed the hotel register."],
+  "found.sale": ["{e} has learned who sold the secret. You kept the receipt, and so did they."],
+  "found.forgery": ["The forgery was discovered. {e} and {f} have compared handwriting, and found something in common."],
+  "found.rebels": ["The bandits in {e} were paid in your coins. You are on the front of them."],
+  "congress.signs": ["{eRuler} signs."],
+  "congress.declines": ["{eRuler} does not sign."]
+}
