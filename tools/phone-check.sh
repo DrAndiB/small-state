@@ -5,6 +5,7 @@ app=lu.andreasbraun.smallstate
 mkdir -p phone
 adb install SmallState-*.apk
 adb logcat -c
+adb shell settings put global hide_error_dialogs 1 # the emulator's home screen sometimes hangs and covers the app
 
 shot() { adb exec-out screencap -p > "phone/$1.png"; }
 screen() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb shell cat /sdcard/ui.xml; }
@@ -54,5 +55,6 @@ shot 6-continued
 echo "the app's user: $(adb shell pm list packages -U $app)"
 adb logcat -d | grep "Uncaught remote exception" || true # Android's own services, for information
 if adb logcat -d | grep -E "FATAL EXCEPTION|(chromium|Capacitor/Console).*(Uncaught|Error)"; then echo "the game reported an error"; exit 1; fi
+if adb logcat -d | grep "ANR in $app"; then echo "the game stopped responding"; exit 1; fi
 if adb shell dumpsys package $app | grep "android.permission.INTERNET"; then echo "the app asks for the network"; exit 1; fi
 echo "The app starts, plays, keeps its round and has no network permission."
