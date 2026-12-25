@@ -38,9 +38,9 @@ sleep 6
 shot 0-icon
 adb shell input keyevent HOME
 sleep 3
-adb shell am start -n $app/.MainActivity
-shot 0-starting
-sleep 12
+adb shell "am start -n $app/.MainActivity; for i in 1 2 3 4 5 6 7 8; do screencap -p /sdcard/starting-\$i.png; done" || true
+for i in 1 2 3 4 5 6 7 8; do adb pull "/sdcard/starting-$i.png" "phone/0-starting-$i.png" >/dev/null || true; done
+sleep 10
 shot 1-start
 tap "New round"
 sleep 8
