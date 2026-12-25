@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { CONGRESS, DRIFT, LAMP } from '../../config/balance.ts';
 import { chartersOffered, viewOf } from '../engine/index.ts';
 import type { CharterId, Choice, EmpireIx, State } from '../engine/index.ts';
@@ -10,6 +10,7 @@ import { Over } from './over.tsx';
 import { Alarm, CharterPanel, EnvoyPanel, MovePanel, neutralNote, NoteList, Points, Reasons, ReckoningPanel, roadGold } from './panels.tsx';
 import { Sheet } from './sheet.tsx';
 import { Start } from './start.tsx';
+import { effect, hear, screen, startSound } from './sound.ts';
 import { begin, choose, forget, load } from './store.ts';
 import type { Session } from './store.ts';
 import { Bulb, COLOUR, KINDS, lit, night, Portrait, Stage, warmUp } from './stage.tsx';
@@ -20,14 +21,20 @@ export function App() {
   const [playing, setPlaying] = useState(false);
   const [open, setOpen] = useState<'menu' | 'texts' | null>(null);
   const [, redraw] = useState(0);
-  useEffect(warmUp, []);
+  useEffect(() => { warmUp(); startSound(); }, []);
+  const before = useRef<Session | null>(null);
+  useEffect(() => { // one new choice in the same round is heard as a deed; everything else is a change of screen
+    const was = before.current, now = playing ? session : null; before.current = now;
+    if (was && now && was.startedAt === now.startedAt && now.choices.length === was.choices.length + 1) hear(was.state, now.choices.at(-1)![0], now.state);
+    else screen(now?.state ?? null);
+  }, [session, playing]);
   const go = (c: Choice): void => setSession((now) => choose(now!, c));
   const menu = (): void => setOpen('menu');
   const leave = (): void => { setPlaying(false); setOpen(null); };
   const inRound = playing && session !== null && session.state.phase !== 'over';
   return <>
     {!session || !playing
-      ? <Start saved={session && session.state.phase !== 'over' ? session : null} onMenu={menu} onResume={() => setPlaying(true)} onNew={(r) => { setSession(begin(r, seedFromAddress())); setPlaying(true); }} />
+      ? <Start saved={session && session.state.phase !== 'over' ? session : null} onMenu={menu} onResume={() => setPlaying(true)} onNew={(r) => { effect('knocks'); setSession(begin(r, seedFromAddress())); setPlaying(true); }} />
       : session.state.phase === 'over'
         ? <Over s={session.state} onAgain={() => { forget(); setSession(null); setPlaying(false); }} />
         : <Round s={session.state} go={go} onMenu={menu} />}

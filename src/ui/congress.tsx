@@ -4,6 +4,7 @@ import { CONGRESS, DRIFT } from '../../config/balance.ts';
 import { EMPIRES } from '../engine/index.ts';
 import type { Choice, EmpireIx, RulerId, State } from '../engine/index.ts';
 import { Points } from './panels.tsx';
+import { effect } from './sound.ts';
 import { COLOUR, House, night, Piece } from './stage.tsx';
 import { congressText, rulerOf, t } from './text.ts';
 
@@ -41,7 +42,7 @@ export function Congress({ s, go }: { s: State; go: (c: Choice) => void }) {
           {who.slice(0, asked).map((e) => <div key={e} class={`seal ${s.signatures[e] ? 'yes' : 'no'}`}><b>{rulerOf(s, e).plate}</b><span>{t(s.signatures[e] ? 'congress.signed' : 'congress.declined')}</span><q>{congressText(s, e)}</q><div><Points s={s} e={e} /></div></div>)}
         </div>
         {asked < 3
-          ? <button class="main" data-go="sign" onClick={() => setAsked(asked + 1)}>{asked === 0 ? t('next.firstSign') : t('next.sign', { ruler: rulerOf(s, who[asked]!).plate })}</button>
+          ? <button class="main" data-go="sign" onClick={() => { effect(s.signatures[who[asked]!] ? 'quill' : 'crumple'); setAsked(asked + 1); }}>{asked === 0 ? t('next.firstSign') : t('next.sign', { ruler: rulerOf(s, who[asked]!).plate })}</button>
           : <button class="main" data-go="next" onClick={() => go({ t: 'next' })}>{t('next.congress')}</button>}
       </section>
     </main>

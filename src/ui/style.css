@@ -99,7 +99,7 @@ button small { display:block; font-size:15px; line-height:1.15; font-family:'Gou
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important; transition:none!important; } .cart { offset-distance:55%; } }
 
 /* ---------- the living valley ---------- */
-.layers { position:absolute; inset:0; } .layer { position:absolute; inset:0; transform:translate3d(calc(var(--x,0)*var(--d)*-2.2px),calc(var(--y,0)*var(--d)*-1.4px),0); }
+.layers { position:absolute; inset:0; } .layer { position:absolute; inset:0; will-change:transform; }
 .folk,.bird { position:absolute; left:0; top:0; width:0; height:0; offset-rotate:0deg; offset-anchor:0 0; animation:stroll 46s linear infinite; }
 @keyframes stroll { 0%,100% { offset-distance:0% } 48%,51% { offset-distance:100% } 98% { offset-distance:0% } }
 .folk .piece { animation:step .62s ease-in-out infinite alternate,turn var(--t) linear var(--w) infinite; } @keyframes turn { 0%,49% { scale:1 1 } 50%,99% { scale:-1 1 } } @keyframes step { from { transform:translateY(0) rotate(-2deg) } to { transform:translateY(-1.1px) rotate(2deg) } }

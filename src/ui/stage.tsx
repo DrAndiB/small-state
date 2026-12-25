@@ -131,7 +131,9 @@ function useTilt(on: boolean) {
     const el = ref.current;
     if (!on || !el || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
     let home: [number, number] | null = null, x = 0, y = 0, tx = 0, ty = 0, frame = 0;
-    const draw = (): void => { x += (tx - x) * 0.14; y += (ty - y) * 0.14; el.style.setProperty('--x', x.toFixed(3)); el.style.setProperty('--y', y.toFixed(3)); frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.01 ? requestAnimationFrame(draw) : 0; };
+    // only the layers move, not the pieces on them, so the phone has nothing to redraw
+    const shift = (dx: number, dy: number): void => { for (const l of el.children as unknown as HTMLElement[]) { const d = Number(l.dataset.depth); if (d) l.style.transform = dx || dy ? `translate3d(${(-2.2 * d * dx).toFixed(2)}px,${(-1.4 * d * dy).toFixed(2)}px,0)` : ''; } };
+    const draw = (): void => { x += (tx - x) * 0.14; y += (ty - y) * 0.14; shift(x, y); frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.01 ? requestAnimationFrame(draw) : 0; };
     const turn = (ev: DeviceOrientationEvent): void => {
       if (ev.gamma === null || ev.beta === null) return;
       home ??= [ev.gamma, ev.beta];
@@ -140,7 +142,7 @@ function useTilt(on: boolean) {
       tx = to(ev.gamma - home[0]); ty = to(ev.beta - home[1]); if (!frame) frame = requestAnimationFrame(draw);
     };
     addEventListener('deviceorientation', turn);
-    return () => { removeEventListener('deviceorientation', turn); cancelAnimationFrame(frame); el.style.removeProperty('--x'); el.style.removeProperty('--y'); };
+    return () => { removeEventListener('deviceorientation', turn); cancelAnimationFrame(frame); shift(0, 0); };
   }, [on]);
   return ref;
 }
@@ -152,14 +154,15 @@ const moodOf = (was: EmpireView | undefined, now: EmpireView): string => {
   return d <= -5 ? 'nod' : d >= 5 ? 'huff' : '';
 };
 
-const CLOSE = 480, HOLD = 720;
+/** The first curtain of a round waits for the three knocks. */
+const CLOSE = 480, HOLD = 720, KNOCKS = 1700;
 /** The whole theatre. When the year changes the curtain falls, a sign names the year, the scene is changed behind it, and it opens again. */
 export function Stage({ s, view, onPick, children }: { s: State; view: EmpireView[]; onPick: (e: EmpireIx) => void; children: ComponentChildren }) {
   const [shown, setShown] = useState({ s, view });
   const [shut, setShut] = useState(true);
   const mood = useRef<string[]>([]), before = useRef(view);
   const { tilt } = useSettings(), layers = useTilt(tilt);
-  useEffect(() => { const id = setTimeout(() => setShut(false), HOLD); return () => clearTimeout(id); }, []);
+  useEffect(() => { const id = setTimeout(() => setShut(false), s.year === 1 ? KNOCKS : HOLD); return () => clearTimeout(id); }, []);
   useEffect(() => {
     if (shown.s.year === s.year) { setShown({ s, view }); return; }
     setShut(true);
@@ -184,7 +187,7 @@ export function Stage({ s, view, onPick, children }: { s: State; view: EmpireVie
         </button>))}
       <div class="year-sign" aria-hidden="true"><b>{t(s.year === s.rules.years ? 'curtain.last' : 'curtain.year', { year: s.year })}</b><span>{t(`standing.${s.standing}`)}</span></div>
     </>}>
-      <div ref={layers} class="layers">{depths.map((list) => <div key={list[0]!.piece} class="layer" style={{ '--d': list[0]!.depth ?? 0 }}>{list.map((i) => <Show key={i.key} i={moody(i)} />)}</div>)}</div>
+      <div ref={layers} class="layers">{depths.map((list) => <div key={list[0]!.piece} class="layer" data-depth={list[0]!.depth ?? 0}>{list.map((i) => <Show key={i.key} i={moody(i)} />)}</div>)}</div>
       <svg viewBox="0 0 412 446" class="ground" role="img" aria-label={t('map.hint')}>
         {['M0 100H206V186L84 266L0 304Z', 'M412 100H206V186L328 266L412 304Z', 'M0 304L84 266L120 350H292L328 266L412 304V446H0Z'].map((d, e) => <path key={d} d={d} class="touch" onClick={() => onPick(e as EmpireIx)} />)}
         <Borders s={now.s} />

@@ -191,7 +191,7 @@
   "sheet.grievance": "Grievances: {n}",
   "sheet.guarantee": "Guarantees you until the end of year {n}",
   "sheet.doctor": "Doctor of your university",
-  "sheet.neutral": "You are neutral until the end of year {n}",
+  "sheet.neutral": "You are neutral until the end of year {n}.",
   "sheet.neutralBroken": "You were caught lying, so nobody believes in your neutrality this year.",
   "sheet.road": "Road open",
   "sheet.noRoad": "The road is closed. That costs you {n} gold a year and makes {land} hungrier. A gift to {land} reopens it.",
