@@ -1,21 +1,10 @@
-import { ACTION, AGENDA, DRIFT, INN, LAMP, RULER, SPECIAL, START, SUCCESSION, WAR } from '../../config/balance.ts';
-import { appetite, atWar, friendlyDebt, has, note, others, PAIRS, pairIx, strength, tense, thirdOf, trust } from './core.ts';
+import { ACTION, AGENDA, DRIFT, INN, LAMP, RULER, SPECIAL, SUCCESSION, WAR } from '../../config/balance.ts';
+import { appetite, atWar, friendlyDebt, has, holdsGuarantee, note, PAIRS, pairIx, strength, tense, thirdOf, trust } from './core.ts';
 import { drawEnvoys } from './envoys.ts';
 import { between, chance, pick, rand } from './rng.ts';
-import type { AgendaId, Empire, EmpireIx, RulerId, State } from './types.ts';
+import { crown, regentFalls } from './rulers.ts';
+import type { EmpireIx, RulerId, State } from './types.ts';
 import { EMPIRES } from './types.ts';
-
-export const RULERS: readonly RulerId[] = ['ottoline', 'casimir', 'radomir', 'florian'];
-export const AGENDAS: readonly AgendaId[] = ['rival', 'road', 'vanity', 'purse'];
-
-export function newEmpire(s: State, e: EmpireIx, ruler: RulerId): Empire {
-  return {
-    ruler, agenda: pick(s, AGENDAS), agendaTarget: pick(s, others(e)), agendaKnown: false,
-    appetite: between(s, START.appetite[0]!, START.appetite[1]!), strength: RULER[ruler].strength + between(s, -5, 5),
-    grievance: 0, guaranteeUntil: 0, road: true, married: false, debt: 0, armed: 0,
-    conquests: 0, calmUntil: 0, idleYears: 0, spoiled: 0,
-  };
-}
 
 /** What this court's appetite does by itself in a year, split by reason. */
 export function yearlyDrift(s: State, e: EmpireIx): { d: number; why: string }[] {
@@ -42,6 +31,13 @@ export function yearlyDrift(s: State, e: EmpireIx): { d: number; why: string }[]
       else add(s.trust < S.florianLowTrust ? S.florianLow : RULER.florian.drift, s.trust < S.florianLowTrust ? 'florianLow' : 'florian');
       add(emp.grievance * S.florianPerGrievance, 'florianPretext');
       break;
+    case 'halvard': add(RULER.halvard.drift, 'halvard'); break;
+    case 'isaura': add(RULER.isaura.drift, 'isaura'); break;
+    case 'anselm': add(RULER.anselm.drift, 'anselm'); break;
+    case 'sibylle': // what is not in writing is permitted
+      if (holdsGuarantee(s, e) || s.pledges.some((x) => x.to === e)) add(S.sibylleTreaty, 'sibylleTreaty');
+      else add(RULER.sibylle.drift, 'sibylle');
+      break;
   }
   if (atWar(s, e)) add(DRIFT.war, 'busy');
   if (emp.road) { add(DRIFT.road, 'road'); if (has(s, 'warehouse')) add(DRIFT.warehouse, 'warehouse'); }
@@ -62,6 +58,7 @@ export function worldMove(s: State): void {
   const fighting = s.war ? [s.war.a, s.war.b] : [];
   if (s.war) fight(s);
   succession(s);
+  regency(s);
   for (const e of EMPIRES) {
     const emp = s.empires[e]!;
     if (!atWar(s, e) && !fighting.includes(e)) strength(s, e, Math.max(0, Math.min(DRIFT.recovery, RULER[emp.ruler].cap - emp.strength)), 'recovery');
@@ -69,7 +66,7 @@ export function worldMove(s: State): void {
     for (const x of yearlyDrift(s, e)) appetite(s, e, x.d, x.why);
     emp.spoiled = Math.max(0, Math.round((emp.spoiled - ACTION.gift.forgets) * 100) / 100);
     if (emp.debt) emp.debt = Math.max(0, emp.debt - SPECIAL.casimirForgets);
-    if (emp.grievance > 0 && s.year - (emp.grievedIn ?? 1) >= DRIFT.forgives) { emp.grievance -= 1; emp.grievedIn = s.year; note(s, 'grievance.fades', { e }); }
+    if (emp.grievance > 0 && emp.ruler !== 'sibylle' && s.year - (emp.grievedIn ?? 1) >= DRIFT.forgives) { emp.grievance -= 1; emp.grievedIn = s.year; note(s, 'grievance.fades', { e }); }
   }
   borders(s);
   inn(s);
@@ -112,14 +109,24 @@ function succession(s: State): void {
   if (s.successionDone || s.year < SUCCESSION.from || !chance(s, SUCCESSION.chance)) return;
   const e = pick(s, EMPIRES);
   if (atWar(s, e)) return;
-  const old = s.empires[e]!;
-  const heir = RULERS.find((r) => !s.empires.some((x) => x.ruler === r));
-  if (!heir) return;
+  const old = s.empires[e]!.ruler;
   s.successionDone = true;
-  note(s, 'ruler.died', { e, what: old.ruler });
-  s.empires[e] = { ...newEmpire(s, e, heir), appetite: SUCCESSION.appetite, strength: old.strength, road: old.road };
-  s.pledges = s.pledges.filter((p) => p.to !== e);
-  s.envoys = s.envoys.filter((v) => v.from !== e);
+  crown(s, e);
+  note(s, 'ruler.died', { e, what: old });
+}
+
+/** People ask how old the boy is. The next year they may get an answer. */
+function regency(s: State): void {
+  for (const e of EMPIRES) {
+    const emp = s.empires[e]!;
+    if (emp.ruler !== 'isaura') continue;
+    if (emp.rumour) {
+      if (chance(s, SPECIAL.isauraFalls)) regentFalls(s, e); else delete emp.rumour;
+    } else if (s.year >= SUCCESSION.from && chance(s, SPECIAL.isauraRumour)) {
+      emp.rumour = s.year;
+      if (chance(s, s.rules.tell)) note(s, 'tell.isaura', { e });
+    }
+  }
 }
 
 function borders(s: State): void {
@@ -157,11 +164,13 @@ function inn(s: State): void {
   }
 }
 
-/** Rulers give themselves away before they come. Ottoline does it through her envoy (see envoys.ts). */
+const TELLS: readonly RulerId[] = ['casimir', 'radomir', 'florian', 'anselm'];
+/** Rulers give themselves away before they come. */
 function tells(s: State): void {
   for (const e of EMPIRES) {
     const emp = s.empires[e]!;
-    if (atWar(s, e) || emp.ruler === 'ottoline') continue;
+    // Ottoline and Sibylle do it by letter, Halvard by appointment, Isaura when people ask about birthdays
+    if (atWar(s, e) || !TELLS.includes(emp.ruler)) continue;
     // Casimir's compliments follow his debt: they start when one more loan would be too many
     if (emp.ruler === 'casimir' ? emp.debt + ACTION.lend.debt <= SPECIAL.casimirLimit : emp.appetite < 50) continue;
     if (emp.ruler === 'radomir' && !s.fortress) continue;

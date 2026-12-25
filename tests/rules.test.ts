@@ -4,10 +4,11 @@ import { ACTION, CONGRESS, DIFFICULTY, DRIFT, FORTRESS, LAMP, PROMISE, SPECIAL, 
 import { BOTS } from '../src/bots/bots.ts';
 import { worldMove } from '../src/engine/world.ts';
 import {
-  allActions, allLit, apply, atWar, blocked, clone, congressPoints, congressScore, credible, EMPIRES, guaranteeFlaw, isLegal, lampsOf, newRound, previewOf, step, viewOf, yearlyDrift,
+  allActions, allLit, apply, atWar, blocked, chartersOffered, clone, congressPoints, congressScore, credible, EMPIRES, guaranteeFlaw, isLegal, lampsOf, newRound, previewOf, step, viewOf, yearlyDrift,
 } from '../src/engine/index.ts';
-import type { Choice, Difficulty, RulerId, State } from '../src/engine/index.ts';
+import type { Choice, RulerId, State } from '../src/engine/index.ts';
 
+type Difficulty = keyof typeof DIFFICULTY;
 const CAST: RulerId[] = ['ottoline', 'casimir', 'radomir'];
 const round = (cast: RulerId[] = CAST, d: Difficulty = 'normal', seed = 7, more = {}): State => {
   const s = newRound(seed, { ...DIFFICULTY[d], years: 12, ...more }, cast);
@@ -176,7 +177,7 @@ describe('rulers', () => {
       let s = newRound(seed, { ...DIFFICULTY.normal, years: 12 });
       while (s.phase !== 'over') {
         const before = s.envoys;
-        s = apply(s, s.phase === 'envoys' ? { t: 'envoy', i: s.envoys.findIndex((v) => !v.answer), answer: 'refuse' } : s.phase === 'move' ? { t: 'pass' } : { t: 'next' });
+        s = apply(s, s.phase === 'envoys' ? { t: 'envoy', i: s.envoys.findIndex((v) => !v.answer), answer: 'refuse' } : s.phase === 'move' ? { t: 'pass' } : s.phase === 'charter' ? { t: 'charter', c: chartersOffered(s)![seed % 2]! } : { t: 'next' });
         if (s.phase === 'news') for (const v of s.envoys) if (v.kind !== 'swan') expect(before.some((b) => b.from === v.from && b.kind === v.kind)).toBe(false);
       }
     }

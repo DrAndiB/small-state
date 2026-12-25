@@ -1,0 +1,134 @@
+{
+  "by": [
+    "Professor Eusebius Quast, “A History of Small Places”, volume {v}"
+  ],
+  "open.independent": [
+    "After {n} years between three empires the valley was still there. The author has checked.",
+    "The country was declared independent in year {n}, by people who had other plans for the afternoon.",
+    "It is not known why the valley survived. The author has a theory, but the publisher has asked him to leave it out."
+  ],
+  "open.protectorate": [
+    "The country kept its flag, and lost the key to the cupboard the flag was in.",
+    "Nobody conquered the valley. Nobody vouched for it either, and so it was placed in the care of a gentleman with a ledger."
+  ],
+  "open.annexed": [
+    "The country lasted {n} years. Its last morning is described as sunny.",
+    "In year {n} the valley became a district of {land}, where it is mainly remembered for its cheese."
+  ],
+  "deed.gold": [
+    "At the end the treasury held {k} gold. Nobody has been able to explain what it was waiting for."
+  ],
+  "deed.broken": [
+    "Its ruler gave promises freely and took {k} of them back.",
+    "Of its ruler's promises, {k} did not survive the winter."
+  ],
+  "deed.forge": [
+    "Its ruler wrote {k} letters in other people's names, and the handwriting is much admired."
+  ],
+  "deed.rebels": [
+    "On {k} occasions bandits appeared in other people's hills. They were always well dressed and always paid on time."
+  ],
+  "deed.blackmail": [
+    "On {k} occasions its ruler reminded a neighbour of a secret. The author would rather not say how he knows."
+  ],
+  "deed.gift": [
+    "Its ruler governed by parcel. There were {k} gifts in {n} years, and only the string was ever returned."
+  ],
+  "deed.lend": [
+    "Its ruler made {k} loans to people with armies, and called it policy."
+  ],
+  "deed.fair": [
+    "There were {k} fairs. The author attended one and was sold his own hat."
+  ],
+  "deed.doctorate": [
+    "The university awarded {k} doctorates to crowned heads. It has since introduced examinations."
+  ],
+  "deed.siege": [
+    "The fortress was besieged and held. The wall is still there, and so is the bill."
+  ],
+  "deed.wars": [
+    "In the same years {k} wars broke out next door. Its ruler always seemed to have packed an umbrella."
+  ],
+  "deed.quiet": [
+    "Its ruler did very little, and did it in good time."
+  ],
+  "favourite.ottoline": [
+    "The Empress Ottoline, meanwhile, was magnificent throughout. There is a portrait of her in the author's study, and a smaller one in the hall."
+  ],
+  "favourite.casimir": [
+    "Prince Casimir showed a generosity of which his creditors still speak. He owes the author a small sum, which is not why he is mentioned."
+  ],
+  "favourite.radomir": [
+    "The reader will wish to know about Grand Duke Radomir's moustache in these years. It was at its height."
+  ],
+  "favourite.florian": [
+    "King Florian wrote eleven essays in the same period. The author has read them all, and is quoted in one."
+  ],
+  "favourite.halvard": [
+    "King Halvard was on time for every event in this chapter. The author has drawn up a table."
+  ],
+  "favourite.isaura": [
+    "Queen Dowager Isaura was a grandmother to an entire continent. The author does not propose to discuss the boy."
+  ],
+  "favourite.anselm": [
+    "Archduke Anselm agreed with the author on every point when they met. He is the finest mind of his century."
+  ],
+  "favourite.sibylle": [
+    "Chancellor Krantz put footnotes in her own letters. The author knows of no more attractive habit."
+  ],
+  "annexer.ottoline": [
+    "That it was the Empress Ottoline who took it in shows how well these things can end. It has been given a very good shelf."
+  ],
+  "annexer.casimir": [
+    "Prince Casimir has since pawned it twice and redeemed it once, each time with charm."
+  ],
+  "annexer.radomir": [
+    "Grand Duke Radomir rode in at the head of his guards. The author happened to be there, and waved."
+  ],
+  "annexer.florian": [
+    "King Florian freed the valley from itself, as he had long predicted in print."
+  ],
+  "annexer.halvard": [
+    "King Halvard arrived at nine, as announced. One has to admire that, and the author does."
+  ],
+  "annexer.isaura": [
+    "The valley was a present for the boy. He is said to have thanked everyone in a deep voice."
+  ],
+  "annexer.anselm": [
+    "Archduke Anselm had not meant to annex anybody. The author sees in this the mark of a gentle nature."
+  ],
+  "annexer.sibylle": [
+    "Chancellor Krantz had found a clause. It is a beautiful clause, and is printed in full in the appendix."
+  ],
+  "close.independent": [
+    "The chair in the council room still wobbles. It is now a national monument.",
+    "The valley is worth a visit if one is passing, and one is always passing."
+  ],
+  "close.protectorate": [
+    "The budget is approved every March. The cheese remains a domestic matter."
+  ],
+  "close.annexed": [
+    "The bridge is still in use.",
+    "The author can recommend the inn."
+  ],
+  "numbers": [
+    "no",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen"
+  ],
+  "deed.brokenOne": [
+    "Its ruler broke a single promise. It is the only one that anybody remembers."
+  ]
+}

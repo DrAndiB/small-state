@@ -1,0 +1,66 @@
+{
+  "ottoline": {
+    "signs": [
+      "The Empress signs. She has decided that a gap can be an ornament."
+    ],
+    "declines": [
+      "The Empress does not sign. She has already cleared the shelf."
+    ]
+  },
+  "casimir": {
+    "signs": [
+      "The Prince signs at once and with a flourish. He then asks whether anyone could lend him the pen."
+    ],
+    "declines": [
+      "The Prince would love to sign. His pen is with a creditor."
+    ]
+  },
+  "radomir": {
+    "signs": [
+      "The Grand Duke signs and salutes. He hopes that one day you will be attacked by somebody interesting."
+    ],
+    "declines": [
+      "The Grand Duke does not sign. He lays down the pen as if it were a small country."
+    ]
+  },
+  "florian": {
+    "signs": [
+      "The King signs after a speech on liberty. Yours is mentioned in the second hour."
+    ],
+    "declines": [
+      "The King's conscience forbids him to sign. He has brought it along in print."
+    ]
+  },
+  "halvard": {
+    "signs": [
+      "The King signs at eleven minutes past nine, as announced."
+    ],
+    "declines": [
+      "The King does not sign. The ink, he remarks, was late."
+    ]
+  },
+  "isaura": {
+    "signs": [
+      "The Queen Dowager signs on behalf of the King. He could have done it himself, she adds, and then that he couldn't."
+    ],
+    "declines": [
+      "The Queen Dowager does not sign. The King will decide it himself when he is older."
+    ]
+  },
+  "anselm": {
+    "signs": [
+      "The Archduke signs. You were the last to speak to him, and you held the door."
+    ],
+    "declines": [
+      "The Archduke was about to sign. Then somebody coughed."
+    ]
+  },
+  "sibylle": {
+    "signs": [
+      "The Chancellor reads all of it twice, and signs. It will hold longer than the paper."
+    ],
+    "declines": [
+      "The Chancellor does not sign. She reads out the reasons, beginning with your first year."
+    ]
+  }
+}

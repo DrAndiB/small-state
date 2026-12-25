@@ -4,12 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { DIFFICULTY } from '../config/balance.ts';
 import { BOTS } from '../src/bots/bots.ts';
 import { ACTIONS, sceneOf } from '../src/ui/scene.ts';
-import { apply, BUILDINGS, EMPIRES, newRound, viewOf } from '../src/engine/index.ts';
-import type { RulerId, State } from '../src/engine/index.ts';
+import { apply, BUILDINGS, CHARTERS, EMPIRES, newRound, RULERS, viewOf } from '../src/engine/index.ts';
+import type { State } from '../src/engine/index.ts';
 import boxes from '../src/ui/stage/stage.json' with { type: 'json' };
 
 const FOLDER = 'src/ui/stage/';
-const RULERS: RulerId[] = ['ottoline', 'casimir', 'radomir', 'florian'];
 const pieces = (s: State): string[] => sceneOf(s, viewOf(s)).map((i) => i.piece);
 /** every state of a few whole rounds */
 function* states(): Generator<State> {
@@ -38,7 +37,10 @@ describe('the paper stage', () => {
     for (const e of EMPIRES) for (let q = 0; q < 6; q++) want(`border-${e}-${q}`);
     for (const b of [...BUILDINGS, 'empty', 'fortress2']) want(`plot-${b}`);
     for (const a of ACTIONS) want(`prop-${a}`);
-    for (const n of ['lantern-on', 'lantern-off', 'lantern-flicker', 'curtain', 'valance', 'backstage', 'flame-0', 'flame-1']) want(n);
+    for (const n of ['lantern-on', 'lantern-off', 'lantern-flicker', 'curtain', 'valance', 'backstage', 'flame-0', 'flame-1', 'person-historian', 'person-steward']) want(n);
+    for (const c of CHARTERS.flat()) want(`mark-${c}`);
+    for (let i = 0; i < 4; i++) want(`folk-${i}`);
+    for (const i of [1, 2, 3]) want(`sacks-${i}`);
     expect([...missing]).toEqual([]);
     expect([...twice]).toEqual([]);
   });

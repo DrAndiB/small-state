@@ -8,7 +8,7 @@ import ui from '../texts/en/ui.json';
 import { DIFFICULTY } from '../config/balance.ts';
 import { newRound } from '../src/engine/index.ts';
 import { drawEnvoys } from '../src/engine/envoys.ts';
-import { AGENDAS, RULERS } from '../src/engine/world.ts';
+import { AGENDAS, RULERS } from '../src/engine/rulers.ts';
 import { envoyText } from '../src/ui/text.ts';
 
 const code = (dir: string): string => readdirSync(dir).filter((f) => /\.tsx?$/.test(f)).map((f) => readFileSync(`${dir}/${f}`, 'utf8')).join('\n');
@@ -17,7 +17,7 @@ const all = (text: string, re: RegExp): string[] => [...new Set([...text.matchAl
 
 describe('texts', () => {
   it('has news for every note the engine writes', () => {
-    const keys = all(engine, /note\(s, '([\w.]+)'/g).concat(RULERS.filter((r) => r !== 'ottoline').map((r) => `tell.${r}`), ['quiet.court', 'quiet.valley', 'congress.signs', 'congress.declines']);
+    const keys = all(engine, /note\(s, '([\w.]+)'/g).concat(['casimir', 'radomir', 'florian', 'anselm', 'isaura'].map((r) => `tell.${r}`), ['quiet.court', 'quiet.valley', 'congress.signs', 'congress.declines']);
     expect(keys.length).toBeGreaterThan(30);
     expect(keys.filter((k) => !(k in news))).toEqual([]);
   });

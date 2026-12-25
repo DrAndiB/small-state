@@ -4,7 +4,65 @@ Newest first. "Player" is the person this game is made for; they decide after ea
 
 ## Phases
 
-1. Is it fun? (done, rules still being tuned from logged rounds) 2. Look (paper theatre, built into the app in 0.2.0; waiting for feedback) 3. Full game 4. Release
+1. Is it fun? (done, rules still being tuned from logged rounds) 2. Look (done, paper theatre) 3. Full game (built in 0.3.0; waiting for feedback) 4. Release
+
+## 25 December 2026, phase 3: the full game (version 0.3.0)
+
+The player approved the look: roads and dangers can always be told, and the text is neither too small nor too busy. They had not noticed the curtain.
+
+**Because of that feedback**
+
+| Change | Why |
+|---|---|
+| A sign on the curtain names the year and the standing of the country, the first curtain of a round opens after three knocks as in an old theatre, and it can be heard | a change of year should be noticed |
+
+**Decided while building**
+
+| Decision | Why |
+|---|---|
+| Three of eight rulers are drawn; a dead ruler is followed by somebody who was not in the round | rounds differ more than any setting could make them |
+| Halvard always announces his invasion a year ahead, also on hard | he is punctual; it is the one thing a player on hard can rely on |
+| Isaura's fall is announced by a rumour in most cases, and can be caused by selling a secret about her | a guarantee that vanishes without a sign would be a loss nobody could foresee |
+| Anselm: the second action of a year counts double | his habit of agreeing with whoever spoke last becomes something to plan with |
+| Sibylle guarantees you even when she is hungry, and never invades while she does | the brief says that she never breaks a treaty |
+| Each charter gives one action, not a passive bonus | a choice that is only a number is forgotten |
+| Neutrality needs trust 55, ends every guarantee and ends when you are caught lying | without a price it was the answer to everything |
+| A doctorate counts 12 points at the congress | the university would otherwise come too late to matter |
+| At the congress the deciding vote comes last | the order has no effect on the result, only on the player |
+| The historian mentions one deed instead of three | three read like a list |
+| Advice instead of a tutorial, one piece at a time | the first round is a real round, and advice can be switched off |
+| The custom mode offers no win of its own kind and no names for its settings | it is a tool, not a fifth difficulty |
+| Anselm rules Wavern | Tarn is a French river |
+| Texts are changed in the game itself, stored by their path in the JSON, and exported | the player wants to put their own voice into them |
+
+**Music and sound**
+
+| Decision | Why |
+|---|---|
+| Original scores for a small court orchestra around 1760, played by Muse Sounds; the harpsichord is a recorded instrument | the people of this game take themselves seriously, and so does their orchestra |
+| A piece plays once, then half a minute of quiet | a round lasts 25 minutes, and music that never stops is not heard any more |
+| Danger has a piece of its own, at most once in four minutes | it should mean something |
+| Effects are recordings, cut from the public domain | the look is paper and wood, so the sound should be too |
+| The game doesn't ask Android for the sound output | music from another app keeps playing |
+
+**What the simulation says** (1,000 rounds per player and difficulty, `docs/simulation.md`)
+
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| Skilled player wins | 100% | 81% (0.2.2: 83%) | 41% (46%) |
+| Cautious player wins | 63% (69%) | 12% (16%) | 10% (13%) |
+
+- The target for a very good player on normal is three wins in four. 81% is close, and people make mistakes the computer doesn't. Not changed.
+- The four charters win between 82% and 85% of the normal rounds that come that far, so none is the right answer. The computer player rarely uses neutrality.
+- Ottoline (73%) and Halvard (76%) are the hardest neighbours on normal, Florian (87%) and Casimir (86%) the easiest.
+- The complaint about gold that can't be spent is answered in part: the median at the end of a won normal round is 30.
+
+**Smooth on a weak phone:** tilting the stage recalculated every piece at first (20 frames a second on a processor slowed down six times). Now only five layers move (44).
+
+**Not in yet, or cut**
+
+- Rulers nod or start at what you do; mourning and looking away are not built.
+- German texts come later, as agreed.
 
 ## 24 December 2026, phase 2: the paper theatre
 
@@ -108,7 +166,7 @@ The log held a first win on normal, over 12 years, and a close one: without the 
 **Known weak points**
 
 - "Wants you" decides most rounds. The third lamp decides few.
-- The fortress hardly raises the chance of winning, and the toll house is still rarely built.
+- The fortress hardly raises the chance of winning, and the toll house is still rarely built (5% of normal rounds in 0.3.0).
 - Playing as a pure liar never works on normal.
-- The skilled computer player leaves about one action in six unused.
+- The skilled computer player leaves about one action in six unused, also in 0.3.0.
 - Computer players say nothing about how hard a round feels to a person. The difficulty is a guess until rounds are logged.

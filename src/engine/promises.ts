@@ -13,7 +13,7 @@ export function breakPromises(s: State, deed: { kind: PromiseKind; target?: Empi
     s.lied = true;
     trust(s, TRUST.broken, 'brokenPromise');
     grieve(s, p.to);
-    appetite(s, p.to, PROMISE.brokenAppetite, 'brokenPromise');
+    appetite(s, p.to, PROMISE.brokenAppetite * (s.empires[p.to]!.ruler === 'halvard' ? PROMISE.halvardShare : 1), 'brokenPromise');
     note(s, 'promise.broken', { e: p.to, what: p.kind, f: p.target });
   }
 }

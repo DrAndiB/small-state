@@ -4,20 +4,28 @@ import { allLit, appetite, friendlyDebt, gold, has, holdsGuarantee, lampsOf, not
 import { answerBlocked, answerEnvoy, drawEnvoys } from './envoys.ts';
 import { settlePromises } from './promises.ts';
 import { between, chance, pick, rand } from './rng.ts';
-import type { Choice, EmpireIx, RulerId, Rules, State } from './types.ts';
+import type { CharterId, Choice, EmpireIx, RulerId, Rules, State } from './types.ts';
 import { EMPIRES } from './types.ts';
-import { newEmpire, RULERS } from './world.ts';
+import { newEmpire, RULERS } from './rulers.ts';
 import { worldMove } from './world.ts';
 
 /** Raise this when a change of rules makes older saves meaningless. */
-export const RULES_VERSION = 1;
+export const RULES_VERSION = 2;
+
+/** The two rights on offer when the county becomes a duchy, and the duchy a principality. */
+export const CHARTERS: readonly (readonly [CharterId, CharterId])[] = [['fair', 'post'], ['university', 'neutrality']];
+/** The last year of each standing: after one third and two thirds of the round. */
+export const risesAfter = (years: number): [number, number] => [Math.round(years / 3), Math.round((2 * years) / 3)];
+/** The charters to choose from this year, or null. */
+export const chartersOffered = (s: State): readonly [CharterId, CharterId] | null =>
+  s.standing !== 2 && s.year > risesAfter(s.rules.years)[s.standing] ? CHARTERS[s.standing]! : null;
 
 export function newRound(seed: number, rules: Rules, rulers?: RulerId[]): State {
   const s: State = {
     v: RULES_VERSION, seed: seed >>> 0, rng: seed >>> 0, rules, year: 1, phase: 'news',
     gold: rules.startGold, trust: START.trust, tolls: START.tolls,
     empires: [], tension: [0, 0, 0], war: null, secrets: [], nextSecret: 1, pledges: [],
-    plots: [null, null, null, null], fortress: 0, innYear: 0, lied: false, successionDone: false,
+    plots: [null, null, null, null], fortress: 0, standing: 0, charters: [], fairIn: 0, neutralIn: 0, innYear: 0, lied: false, successionDone: false,
     envoys: [], actionsLeft: 2, notes: [], changes: [], seen: {}, history: [], signatures: [], outcome: null, annexedBy: null,
   };
   const cast = rulers ?? shuffle(s, RULERS).slice(0, 3);
@@ -43,6 +51,7 @@ export function isLegal(s: State, c: Choice): boolean {
     case 'envoy': { const v = s.envoys[c.i]; return s.phase === 'envoys' && !!v && !v.answer && !answerBlocked(s, v, c.answer); }
     case 'act': return s.phase === 'move' && s.actionsLeft > 0 && !blocked(s, c.action);
     case 'pass': return s.phase === 'move';
+    case 'charter': return s.phase === 'charter' && !!chartersOffered(s)?.includes(c.c);
   }
 }
 
@@ -58,7 +67,7 @@ export function apply(before: State, c: Choice): State {
 export function step(s: State, c: Choice): void {
   switch (c.t) {
     case 'next':
-      if (s.phase === 'news') { s.phase = 'envoys'; s.notes = []; }
+      if (s.phase === 'news') { s.phase = chartersOffered(s) ? 'charter' : 'envoys'; s.notes = []; }
       else if (s.phase === 'congress') s.phase = 'over';
       else if (s.outcome) s.phase = 'over';
       else if (s.year >= s.rules.years) congress(s);
@@ -74,11 +83,17 @@ export function step(s: State, c: Choice): void {
       break;
     case 'act':
       record(s).actions.push(c.action);
-      perform(s, c.action);
+      perform(s, c.action, s.actionsLeft === 1);
       s.actionsLeft -= 1;
       if (s.actionsLeft === 0) reckon(s);
       break;
     case 'pass': reckon(s); break;
+    case 'charter':
+      s.standing = (s.standing + 1) as 1 | 2;
+      s.charters.push(c.c);
+      record(s).charter = c.c;
+      s.phase = 'envoys';
+      break;
   }
 }
 
@@ -113,6 +128,7 @@ function reckon(s: State): void {
   const r = record(s);
   r.lamps = EMPIRES.map((e) => lampsOf(s, e));
   r.gold = s.gold; r.trust = s.trust;
+  if (s.war) r.war = [s.war.a, s.war.b];
   r.answers = s.envoys.map((v) => ({ from: v.from, kind: v.kind, answer: v.answer! }));
   r.events = s.notes.map((n) => n.key);
   r.why = EMPIRES.map((e) => {
@@ -128,8 +144,8 @@ function invasions(s: State): void {
     const emp = s.empires[e]!;
     if (!allLit(lampsOf(s, e))) {
       if (emp.armed) { emp.armed = 0; note(s, 'invasion.off', { e }); }
-    } else if (emp.armed || !(s.rules.warning >= 1 || chance(s, s.rules.warning))) ready.push(e);
-    else { emp.armed = s.year; note(s, 'invasion.announced', { e }); }
+    } else if (emp.armed || !(emp.ruler === 'halvard' || s.rules.warning >= 1 || chance(s, s.rules.warning))) ready.push(e);
+    else { emp.armed = s.year; note(s, emp.ruler === 'halvard' ? 'invasion.appointment' : 'invasion.announced', { e }); }
   }
   ready.sort((x, y) => s.empires[y]!.appetite - s.empires[x]!.appetite);
   const e = ready[0];
@@ -157,6 +173,7 @@ export function congressPoints(s: State, e: EmpireIx): { what: string; d: number
     { what: 'appetite', d: -emp.appetite },
     { what: 'guarantee', d: holdsGuarantee(s, e) ? CONGRESS.guarantee : 0 },
     { what: 'married', d: emp.married ? CONGRESS.married : 0 },
+    { what: 'doctor', d: emp.doctor ? CONGRESS.doctor : 0 },
     { what: 'debt', d: emp.ruler === 'casimir' && friendlyDebt(emp.debt) ? CONGRESS.friendlyDebt : 0 },
     { what: 'grievance', d: -emp.grievance * CONGRESS.grievance },
     { what: 'armed', d: emp.armed ? -CONGRESS.armed : 0 },

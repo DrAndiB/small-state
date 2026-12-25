@@ -1,4 +1,4 @@
-import { ACTION, ENVOY, LAMP, PROMISE, RULER } from '../../config/balance.ts';
+import { ACTION, ENVOY, LAMP, PROMISE, RULER, SPECIAL } from '../../config/balance.ts';
 import { grantGuarantee, lendTo, marry } from './actions.ts';
 import { appetite, atWar, enemyOf, favour, gold, grieve, note, others, strength, tense, variantFor } from './core.ts';
 import { breakPromises, pledge } from './promises.ts';
@@ -36,8 +36,10 @@ export function drawEnvoys(s: State): Envoy[] {
 
 function drawOne(s: State, e: EmpireIx): Envoy {
   const emp = s.empires[e]!;
+  // Sibylle's tell: her letters get shorter
+  const terse = emp.ruler === 'sibylle' && emp.appetite >= 50 && !atWar(s, e) && chance(s, s.rules.tell);
   const make = (kind: EnvoyKind, target?: EmpireIx, amount = 0): Envoy =>
-    ({ from: e, kind, target, amount, returned: false, variant: variantFor(s, `${emp.ruler}.${kind}`) });
+    ({ from: e, kind, target, amount, returned: false, variant: variantFor(s, `${emp.ruler}.${kind}`), ...(terse && !isOffer(kind) && { terse }) });
 
   // Ottoline's tell: charm comes the year before the army, so only when she has an army to send
   const last = s.envoys.find((v) => v.from === e);
@@ -50,16 +52,18 @@ function drawOne(s: State, e: EmpireIx): Envoy {
   const openRivals = rivals.filter((r) => s.empires[r]!.road);
   const bound = (kind: string): boolean => s.pledges.some((p) => p.to === e && p.kind === kind);
 
+  const paper = emp.ruler === 'sibylle' ? 2 : 1; // she would like it in writing
+
   const w: [EnvoyKind, number][] = [
     ['tribute', hungry ? 4 : 2],
-    ['lowTolls', bound('lowTolls') ? 0 : s.tolls === 2 ? 4 : s.tolls === 1 ? 2 : 1],
-    ['noFortress', emp.ruler === 'radomir' || s.fortress > 0 || bound('noFortress') ? 0 : 2],
-    ['noGuarantee', bound('noGuarantee') ? 0 : 2],
+    ['lowTolls', bound('lowTolls') ? 0 : (s.tolls === 2 ? 4 : s.tolls === 1 ? 2 : 1) * paper],
+    ['noFortress', emp.ruler === 'radomir' || s.fortress > 0 || bound('noFortress') ? 0 : 2 * paper],
+    ['noGuarantee', bound('noGuarantee') ? 0 : 2 * paper],
     ['closeRoad', openRivals.length ? 2 : 0],
     ['passage', foe !== null ? 7 : 0],
     ['loan', emp.ruler === 'casimir' ? 6 : foe !== null ? 2 : 0],
     ['subsidy', friendly && !bound('noGuarantee') ? 2 : 0],
-    ['offerGuarantee', friendly && foe === null && emp.strength >= LAMP.free && emp.guaranteeUntil < s.year && s.trust >= RULER[emp.ruler].guaranteeTrust ? 3 : 0],
+    ['offerGuarantee', friendly && foe === null && emp.strength >= LAMP.free && emp.guaranteeUntil < s.year && s.trust >= RULER[emp.ruler].guaranteeTrust ? (emp.ruler === 'isaura' ? 8 : 3) : 0],
     ['offerTrade', !emp.road ? 4 : 1],
     ['offerMarriage', friendly && !emp.married && s.empires.filter((x) => x.married).length < ACTION.marriage.max ? 1 : 0],
   ];
@@ -80,7 +84,11 @@ export function answerEnvoy(s: State, v: Envoy, answer: Answer): void {
   v.answer = answer;
   const e = v.from;
   const emp = s.empires[e]!;
-  if (answer === 'stall') { appetite(s, e, ENVOY.stallAppetite, 'stalled'); return; }
+  if (answer === 'stall') {
+    appetite(s, e, ENVOY.stallAppetite * (emp.ruler === 'halvard' ? SPECIAL.halvardStall : 1), 'stalled');
+    if (emp.ruler === 'halvard') grieve(s, e, true);
+    return;
+  }
 
   if (answer === 'refuse') {
     const worse = v.returned ? ENVOY.returnRefuse : 1;

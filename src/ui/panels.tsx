@@ -1,9 +1,9 @@
 import { useState } from 'preact/hooks';
 import { ACTION, CONGRESS, INCOME, PROMISE, RULER } from '../../config/balance.ts';
 import {
-  allActions, answerBlocked, blocked, brokenBy, congressPoints, costOf, danger, discoveryChance, EMPIRES, envoyBreaks, has, isOffer, PAIRS, previewOf,
+  allActions, answerBlocked, blocked, brokenBy, chartersOffered, congressPoints, costOf, danger, discoveryChance, EMPIRES, envoyBreaks, has, isOffer, PAIRS, previewOf,
 } from '../engine/index.ts';
-import type { Action, Answer, Change, Choice, EmpireIx, Envoy, Note, Pledge, State } from '../engine/index.ts';
+import type { Action, Answer, Change, CharterId, Choice, EmpireIx, Envoy, Note, Pledge, State } from '../engine/index.ts';
 import { Pic, Portrait } from './stage.tsx';
 import { envoyText, goldIn, landOf, noteText, reason, rulerOf, t } from './text.ts';
 
@@ -39,6 +39,7 @@ function Effects({ s, c }: { s: State; c: Choice }) {
     if (d) chips.push({ text: `${exact ? signed(d) : arrow(d)} ${t('effect.tension', { a: landOf(s, a), b: landOf(s, b) })}`, tone: 'plain' });
   });
   put(p.trust, t('effect.trust'), true);
+  for (const e of p.grievances) chips.push({ text: t('effect.grievance', { land: landOf(s, e) }), tone: 'bad' });
   return <div class="chips">{chips.map((x) => <span key={x.text} class={`chip ${x.tone}`}>{x.text}</span>)}</div>;
 }
 
@@ -96,17 +97,24 @@ export function EnvoyPanel({ s, go }: { s: State; go: Go }) {
 }
 
 const TABS: Record<string, Action['a'][]> = {
-  diplomacy: ['gift', 'guarantee', 'marriage', 'lend'],
-  intrigue: ['gather', 'sell', 'blackmail', 'forge', 'rebels'],
-  valley: ['tolls', 'build'],
+  diplomacy: ['neutrality', 'doctorate', 'gift', 'guarantee', 'marriage', 'lend'],
+  intrigue: ['post', 'gather', 'sell', 'blackmail', 'forge', 'rebels'],
+  valley: ['fair', 'tolls', 'build'],
+};
+/** what only a charter allows; not shown before */
+const RIGHT: Partial<Record<Action['a'], CharterId>> = { fair: 'fair', post: 'post', doctorate: 'university', neutrality: 'neutrality' };
+/** the numbers a text may mention */
+const facts = (s: State): Record<string, string | number> => {
+  const need = s.empires.map((e) => RULER[e.ruler].guaranteeTrust);
+  return { need: `${Math.min(...need)}–${Math.max(...need)}`, points: CONGRESS.doctor, trust: ACTION.neutrality.trust, years: ACTION.neutrality.years, cost: ACTION.fair.perRoad };
 };
 const RISK: Partial<Record<Action['a'], number>> = {
-  gather: ACTION.gather.found, sell: ACTION.sell.found, forge: ACTION.forge.found, rebels: ACTION.rebels.found, lend: ACTION.lend.found,
+  gather: ACTION.gather.found, sell: ACTION.sell.found, forge: ACTION.forge.found, rebels: ACTION.rebels.found, lend: ACTION.lend.found, post: ACTION.post.found,
 };
 
 /** the picture beside an option: the building, or the face of the court it is about */
 function Face({ s, a }: { s: State; a: Action }) {
-  if (a.a === 'tolls') return <Pic n="prop-tolls" />;
+  if (a.a === 'tolls' || a.a === 'fair' || a.a === 'post' || a.a === 'neutrality') return <Pic n={`prop-${a.a}`} />;
   if (a.a === 'build') return <Pic n={`plot-${a.b === 'fortress' && s.fortress > 0 ? 'fortress2' : a.b}`} colour="#4c9150" />;
   const e = a.a === 'sell' || a.a === 'blackmail' ? s.secrets.find((x) => x.id === a.secret)!.about : a.a === 'forge' ? a.from : a.e;
   return <Pic r={s.empires[e]!.ruler} />;
@@ -118,12 +126,13 @@ function label(s: State, a: Action): string {
     case 'forge': return t('forge.to', { land: landOf(s, a.from), rival: landOf(s, a.to) });
     case 'tolls': return t(`tolls.${a.level}`);
     case 'build': return a.b === 'fortress' ? t('building.fortress.level', { n: s.fortress + 1 }) : t(`building.${a.b}`);
+    case 'fair': case 'post': case 'neutrality': return t(`action.${a.a}.go`);
     default: return landOf(s, a.e);
   }
 }
-const sameKind = (list: Action[]): Action[] => { // two cards about the same court are one option
-  const seen = new Set<string>();
-  return list.filter((a) => { const k = a.a === 'blackmail' ? JSON.stringify(a) : JSON.stringify({ ...a }); if (seen.has(k)) return false; seen.add(k); return true; });
+const sameKind = (s: State, list: Action[]): Action[] => { // two cards about the same court are one option
+  const seen = new Set<string>(), about = (id: number): EmpireIx => s.secrets.find((x) => x.id === id)!.about;
+  return list.filter((a) => { const k = JSON.stringify('secret' in a ? { ...a, secret: about(a.secret) } : a); if (seen.has(k)) return false; seen.add(k); return true; });
 };
 
 export function MovePanel({ s, go }: { s: State; go: Go }) {
@@ -131,7 +140,7 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
   const [kind, setKind] = useState<Action['a'] | null>(null);
   const [pick, setPick] = useState<Action | null>(null);
   const all = allActions(s);
-  const of = (k: Action['a']): Action[] => sameKind(all.filter((a) => a.a === k));
+  const of = (k: Action['a']): Action[] => sameKind(s, all.filter((a) => a.a === k));
   const back = (): void => { if (pick) setPick(null); else setKind(null); };
   const left = <span>{s.actionsLeft === 1 ? t('move.leftOne') : t('move.left', { n: s.actionsLeft })}</span>;
 
@@ -140,17 +149,17 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
       <header><b>{t('phase.move')}</b>{left}</header>
       <nav class="tabs">{Object.keys(TABS).map((k) => <button key={k} class={tab === k ? 'chosen' : ''} data-tab={k} onClick={() => setTab(k)}>{t(`tab.${k}`)}</button>)}</nav>
       <div class="list" key={tab}>
-        {TABS[tab]!.map((k) => {
+        {TABS[tab]!.filter((k) => !RIGHT[k] || s.charters.includes(RIGHT[k])).map((k) => {
           const options = of(k);
           const reasons = options.map((a) => blocked(s, a));
           // one reason for all is said here; if the courts have different ones, the list opens and shows each
           const same = reasons.every((r) => r === reasons[0]) && !['wants', 'offended', 'distrust'].includes(reasons[0]!);
           const none = options.length === 0 ? 'secret' : same ? reasons[0]! : null;
-          const cost = k === 'build' || !options[0] ? 0 : costOf(options[0]);
+          const cost = k === 'build' || !options[0] ? 0 : costOf(s, options[0]);
           return (
-            <button key={k} class={`item ${cost > 0 ? 'priced' : ''}`} disabled={!!none} data-action={k} onClick={() => setKind(k)}>
+            <button key={k} class={`item ${cost > 0 ? 'priced' : ''}`} disabled={!!none} data-action={k} onClick={() => { setKind(k); if (options.length === 1 && RIGHT[k]) setPick(options[0]!); }}>
               <Pic n={`prop-${k}`} /><div class="text"><b>{t(`action.${k}`)}</b>
-              <small>{none ? t(`block.${none}`) : t(`action.${k}.text`, { need: `${Math.min(...s.empires.map((e) => RULER[e.ruler].guaranteeTrust))}–${Math.max(...s.empires.map((e) => RULER[e.ruler].guaranteeTrust))}` })}</small></div>{cost > 0 && <i>{cost}</i>}
+              <small>{none ? t(`block.${none}`) : t(`action.${k}.text`, facts(s))}</small></div>{cost > 0 && <i>{cost}</i>}
             </button>
           );
         })}
@@ -167,11 +176,12 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
         {of(kind).map((a) => {
           const no = blocked(s, a);
           const on = pick !== null && JSON.stringify(pick) === JSON.stringify(a);
-          const cost = costOf(a);
+          const cost = costOf(s, a);
           return (
             <button key={JSON.stringify(a)} class={`item ${on ? 'chosen' : ''} ${cost > 0 ? 'priced' : ''}`} disabled={!!no} data-option={JSON.stringify(a)} onClick={() => setPick(a)}>
               <Face s={s} a={a} /><div class="text"><b>{label(s, a)}</b>
               {a.a === 'build' && <small>{t(`building.${a.b}.text`)}</small>}
+              {(a.a === 'fair' || a.a === 'post' || a.a === 'neutrality') && <small>{t(`action.${a.a}.text`, facts(s))}</small>}
               {no && <small>{t(`block.${no}`)}</small>}
               {a.a === 'guarantee' && (!no || no === 'distrust') && <small>{t('guarantee.from', { n: RULER[s.empires[a.e]!.ruler].guaranteeTrust })}</small>}
               {on && <>
@@ -191,6 +201,26 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
         <button onClick={back}>{t('move.back')}</button>
         <button class="main" disabled={!pick} data-go="do" onClick={() => { if (pick) { go({ t: 'act', action: pick }); setPick(null); setKind(null); } }}>{t('move.do')}</button>
       </div>
+    </section>
+  );
+}
+
+/** How long your neutrality lasts, or why it does not count this year. */
+export function neutralNote(s: State): string {
+  if (!s.neutralIn || s.year - s.neutralIn >= ACTION.neutrality.years) return '';
+  return s.lied ? t('sheet.neutralBroken') : t('sheet.neutral', { n: s.neutralIn + ACTION.neutrality.years - 1 });
+}
+
+/** The country rises: one of two charters. */
+export function CharterPanel({ s, onPick }: { s: State; onPick: (c: CharterId) => void }) {
+  const [pick, setPick] = useState<CharterId | null>(null);
+  return (
+    <section class="panel rise" data-panel="charter">
+      <header><b>{t('phase.charter')}</b><span>{t(`standing.${s.standing + 1}`)}</span></header>
+      <div class="list"><p>{t(`rise.${s.standing + 1}`)}</p>
+        {chartersOffered(s)?.map((c) => <button key={c} class={`item ${pick === c ? 'chosen' : ''}`} data-charter={c} onClick={() => setPick(c)}><Pic n={`mark-${c}`} colour="#4c9150" /><div class="text"><b>{t(`charter.${c}`)}</b><small>{t(`charter.${c}.text`, facts(s))}</small></div></button>)}
+        <p class="hint">{t('rise.pick')}</p></div>
+      <button class="main" disabled={!pick} data-go="charter" onClick={() => { if (pick) onPick(pick); }}>{t('rise.take')}</button>
     </section>
   );
 }

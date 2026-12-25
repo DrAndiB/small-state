@@ -45,11 +45,25 @@ shot 1-start
 tap "New round"
 sleep 8
 shot 2-news
+tap_at 792 1172      # thank the steward for the advice
 tap_at 540 2230      # receive the envoys
+tap_at 792 1172      # and once more
 shot 3-envoy
 tap_at 200 2230      # refuse, first tap shows the effect
 tap_at 200 2230      # second tap does it
 shot 4-next-envoy
+
+# Music while the game is open, silence as soon as it is not.
+uid=$(adb shell pm list packages -U $app | grep -oE 'uid:[0-9]+' | head -1 | cut -d: -f2)
+sounding() { adb shell dumpsys audio | grep -E "AudioPlaybackConfiguration.*u/pid:$uid/.*state:started" || true; }
+open=$(sounding)
+adb shell input keyevent HOME
+sleep 5
+away=$(sounding)
+printf 'open:\n%s\naway:\n%s\n' "$open" "$away" | tee phone/audio.txt
+adb shell dumpsys audio | grep -A12 'Audio Focus stack' | tee -a phone/audio.txt || true
+if [ -z "$open" ]; then echo "no sound while the game is open"; exit 1; fi
+if [ -n "$away" ]; then echo "the game sounds in the background"; exit 1; fi
 
 adb shell am force-stop $app
 adb shell am start -W -n $app/.MainActivity
@@ -60,7 +74,6 @@ sleep 8
 shot 6-continued
 
 # Only the game's own log counts: Android's services on the emulator report errors of their own.
-uid=$(adb shell pm list packages -U $app | grep -oE 'uid:[0-9]+' | head -1 | cut -d: -f2)
 adb logcat -d --uid="$uid" > phone/log.txt
 if ! grep -q "Capacitor" phone/log.txt; then echo "the game's log is missing, so this check proves nothing"; exit 1; fi
 if grep -E "FATAL EXCEPTION|(chromium|Capacitor/Console).*(Uncaught|Error)" phone/log.txt; then echo "the game reported an error"; exit 1; fi
