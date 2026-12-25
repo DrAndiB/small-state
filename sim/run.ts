@@ -6,8 +6,9 @@ import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import * as balance from '../config/balance.ts';
 import { BOTS, TRICKS } from '../src/bots/bots.ts';
-import { BUILDINGS, enemyOf, newRound, step } from '../src/engine/index.ts';
-import type { Difficulty, Lamps, Outcome, RulerId } from '../src/engine/index.ts';
+import { BUILDINGS, CHARTERS, enemyOf, newRound, RULERS, step } from '../src/engine/index.ts';
+import type { CharterId, Difficulty as AnyDifficulty, Lamps, Outcome, RulerId } from '../src/engine/index.ts';
+type Difficulty = Exclude<AnyDifficulty, 'custom'>;
 
 const { DIFFICULTY } = balance;
 /** Try other balance values without touching the file: --set "ACTION.gift.cost=18,DRIFT.escalation=0.08" */
@@ -26,7 +27,7 @@ interface Job { bot: string; difficulty: Difficulty; years: number; from: number
 export interface Result {
   bot: string; difficulty: Difficulty; outcome: Outcome; year: number; cast: RulerId[];
   by: RulerId | null; lastLamp: string | null; actions: Record<string, number>; buildings: string[];
-  sieges: number; wars: number; answers: Record<string, number>; sameAsLastYear: number; moves: number; unused: number; savedLoser: boolean;
+  sieges: number; wars: number; answers: Record<string, number>; sameAsLastYear: number; moves: number; unused: number; savedLoser: boolean; charters: CharterId[]; endGold: number;
 }
 
 const ALL = [...BOTS, ...TRICKS];
@@ -47,7 +48,7 @@ export function playRound(botName: string, difficulty: Difficulty, years: number
     }
     step(s, c);
     if (s.phase === 'news') wars += s.notes.filter((n) => n.key === 'war.starts').length ? 1 : 0;
-    if (s.phase === 'news') s.phase = 'envoys';
+    if (s.phase === 'news') step(s, { t: 'next' });
     for (const b of s.plots) if (b) buildings.add(b);
   }
   const actions: Record<string, number> = {}, answers: Record<string, number> = {};
@@ -66,7 +67,7 @@ export function playRound(botName: string, difficulty: Difficulty, years: number
     : (Object.keys(names) as (keyof Lamps)[]).filter((k) => end.lamps[by]![k] && !prior?.lamps[by]![k]).map((k) => names[k]).join(' + ') || 'all three were already lit';
   return {
     bot: botName, difficulty, outcome: s.outcome!, year: s.year, cast, by: by === null ? null : s.empires[by]!.ruler, lastLamp,
-    actions, answers, buildings: [...buildings], sieges: s.history.filter((y) => y.events.includes('invasion.siege')).length, wars, sameAsLastYear: same, moves, unused, savedLoser,
+    actions, answers, buildings: [...buildings], sieges: s.history.filter((y) => y.events.includes('invasion.siege')).length, wars, sameAsLastYear: same, moves, unused, savedLoser, charters: s.charters, endGold: s.gold,
   };
 }
 
@@ -113,6 +114,7 @@ export async function runAll(names: string[], difficulties: Difficulty[], years:
 const pct = (a: number, b: number): string => (b ? `${((100 * a) / b).toFixed(a / b < 0.1 ? 1 : 0)}%` : '-');
 const row = (cells: (string | number)[]): string => `| ${cells.join(' | ')} |`;
 const table = (head: string[], rows: (string | number)[][]): string => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
+const median = (list: number[]): number => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0;
 const count = (list: string[]): [string, number][] => {
   const m = new Map<string, number>();
   for (const x of list) m.set(x, (m.get(x) ?? 0) + 1);
@@ -140,7 +142,7 @@ function report(all: Result[], names: string[], difficulties: Difficulty[], year
     const base = best.filter(won).length / best.length;
     out.push('', `### Skilled player: ${d}`, '',
       `Average year of annexation: ${(best.filter((r) => r.by).reduce((a, r) => a + r.year, 0) / Math.max(1, best.filter((r) => r.by).length)).toFixed(1)}. Wars per round: ${(best.reduce((a, r) => a + r.wars, 0) / best.length).toFixed(1)}. Sieges survived: ${best.reduce((a, r) => a + r.sieges, 0)}. Same pair of actions as the year before: ${pct(best.reduce((a, r) => a + r.sameAsLastYear, 0), best.reduce((a, r) => a + r.moves, 0))}. Actions left unused: ${pct(best.reduce((a, r) => a + r.unused, 0), 2 * best.reduce((a, r) => a + r.moves, 0))}. Secretly paid the losing side of a war: in ${pct(best.filter((r) => r.savedLoser).length, best.length)} of rounds.`, '');
-    const kinds = ['gift', 'guarantee', 'marriage', 'lend', 'gather', 'sell', 'blackmail', 'forge', 'rebels', 'tolls', 'build'];
+    const kinds = ['gift', 'guarantee', 'marriage', 'lend', 'gather', 'sell', 'blackmail', 'forge', 'rebels', 'tolls', 'build', 'fair', 'post', 'doctorate', 'neutrality'];
     const total = best.reduce((a, r) => a + kinds.reduce((x, k) => x + (r.actions[k] ?? 0), 0), 0);
     out.push(table(['Action', 'Share of actions', 'Used in rounds', 'Wins when used', 'Wins when not'], kinds.map((k) => {
       const used = best.filter((r) => r.actions[k]), not = best.filter((r) => !r.actions[k]);
@@ -148,10 +150,11 @@ function report(all: Result[], names: string[], difficulties: Difficulty[], year
     })), '', table(['Building', 'Built in rounds', 'Wins with', 'Wins without'], BUILDINGS.map((b) => {
       const y = best.filter((r) => r.buildings.includes(b)), n = best.filter((r) => !r.buildings.includes(b));
       return [b, pct(y.length, best.length), pct(y.filter(won).length, y.length), pct(n.filter(won).length, n.length)];
-    })), '', table(['Ruler not in the round', 'Wins'], ['ottoline', 'casimir', 'radomir', 'florian'].map((k) => {
-      const r = best.filter((x) => !x.cast.includes(k as RulerId));
-      return [k, `${pct(r.filter(won).length, r.length)} (all rounds ${(base * 100).toFixed(0)}%)`];
-    })));
+    })), '', table(['Charter', 'Wins of those who came that far'], CHARTERS.flat().map((k) => { const r = best.filter((x) => x.charters.includes(k)); return [k, pct(r.filter(won).length, r.length)]; })), '',
+      table(['Ruler', 'Wins with', 'Wins without', 'Annexed the player, per round it was in (all players)'], RULERS.map((k) => {
+      const y = best.filter((x) => x.cast.includes(k)), n = best.filter((x) => !x.cast.includes(k)), h = here.filter((x) => x.cast.includes(k));
+      return [k, pct(y.filter(won).length, y.length), pct(n.filter(won).length, n.length), pct(h.filter((x) => x.by === k).length, h.length)];
+    })), '', `All rounds of this player: ${(base * 100).toFixed(0)}% won. Gold left at the end of a won round: ${median(best.filter(won).map((r) => r.endGold))} (median).`);
     const answers = best.reduce((a, r) => { for (const k of Object.keys(r.answers)) a[k] = (a[k] ?? 0) + r.answers[k]!; return a; }, {} as Record<string, number>);
     const sum = Object.values(answers).reduce((a, b) => a + b, 0);
     out.push('', `Answers to envoys: ${Object.entries(answers).map(([k, n]) => `${k} ${pct(n, sum)}`).join(', ')}.`);

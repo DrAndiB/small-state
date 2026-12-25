@@ -3,12 +3,14 @@
 export type EmpireIx = 0 | 1 | 2;
 export const EMPIRES: readonly EmpireIx[] = [0, 1, 2];
 
-export type RulerId = 'ottoline' | 'casimir' | 'radomir' | 'florian';
+export type RulerId = 'ottoline' | 'casimir' | 'radomir' | 'florian' | 'halvard' | 'isaura' | 'anselm' | 'sibylle';
 export type AgendaId = 'rival' | 'road' | 'vanity' | 'purse';
 export type BuildingId = 'toll' | 'warehouse' | 'inn' | 'chancery' | 'opera' | 'fortress';
 export type TollLevel = 0 | 1 | 2;
-export type Difficulty = 'easy' | 'normal' | 'hard';
-export type Phase = 'news' | 'envoys' | 'move' | 'reckoning' | 'congress' | 'over';
+/** A right the country gains when it rises in standing. Each one unlocks an action. */
+export type CharterId = 'fair' | 'post' | 'university' | 'neutrality';
+export type Difficulty = 'easy' | 'normal' | 'hard' | 'custom';
+export type Phase = 'news' | 'charter' | 'envoys' | 'move' | 'reckoning' | 'congress' | 'over';
 export type Outcome = 'independent' | 'protectorate' | 'annexed';
 
 export interface Rules {
@@ -56,6 +58,10 @@ export interface Empire {
   idleYears: number;
   /** gifts it still remembers; they make the next one worth less */
   spoiled: number;
+  /** Isaura: the year in which people began to ask about the boy's age */
+  rumour?: number;
+  /** holds an honorary doctorate from your university */
+  doctor?: boolean;
 }
 
 export interface War { a: EmpireIx; b: EmpireIx; years: number }
@@ -77,6 +83,8 @@ export interface Envoy {
   /** a demand that was stalled last year and cannot be stalled again */
   returned: boolean;
   variant: number;
+  /** Sibylle's tell: a letter of few words */
+  terse?: boolean;
   answer?: Answer;
 }
 
@@ -91,13 +99,18 @@ export type Action =
   | { a: 'forge'; from: EmpireIx; to: EmpireIx }
   | { a: 'rebels'; e: EmpireIx }
   | { a: 'tolls'; level: TollLevel }
-  | { a: 'build'; b: BuildingId };
+  | { a: 'build'; b: BuildingId }
+  | { a: 'fair' }
+  | { a: 'post' }
+  | { a: 'doctorate'; e: EmpireIx }
+  | { a: 'neutrality' };
 
 export type Choice =
   | { t: 'next' }
   | { t: 'envoy'; i: number; answer: Answer }
   | { t: 'act'; action: Action }
-  | { t: 'pass' };
+  | { t: 'pass' }
+  | { t: 'charter'; c: CharterId };
 
 /** One line of news or reckoning. The interface turns the key into text. */
 export interface Note {
@@ -122,6 +135,9 @@ export interface YearRecord {
   answers: { from: EmpireIx; kind: EnvoyKind; answer: Answer }[];
   actions: Action[];
   events: string[];
+  charter?: CharterId;
+  /** the two empires at war at the end of this year */
+  war?: [EmpireIx, EmpireIx];
   /** what moved each court's appetite in this year, by reason */
   why?: Record<string, number>[];
 }
@@ -145,6 +161,12 @@ export interface State {
   pledges: Pledge[];
   plots: (BuildingId | null)[];
   fortress: number;
+  /** 0 county, 1 duchy, 2 principality */
+  standing: 0 | 1 | 2;
+  charters: CharterId[];
+  /** last year of a fair, and of a declared neutrality; 0 = never */
+  fairIn: number;
+  neutralIn: number;
   innYear: number;
   lied: boolean;
   successionDone: boolean;

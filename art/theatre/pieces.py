@@ -5,13 +5,15 @@ import sys, os, json, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy, paper
 from paper import cut, strip, smooth, circ, rect
-from rulers import ottoline, radomir, casimir, florian, soldier
+from rulers import ottoline, radomir, casimir, florian, halvard, isaura, anselm, sibylle, historian, steward, soldier
 args = sys.argv[sys.argv.index('--')+1:]; OUT = args[0]; ONLY = args[1].split(',') if len(args) > 1 else None
-RULERS = dict(ottoline=ottoline, radomir=radomir, casimir=casimir, florian=florian)
-LAND = dict(ottoline=('#8a3f7c','#a55594'), radomir=('#22687a','#2f8496'), casimir=('#c98a26','#e2a53a'), florian=('#3c4f9c','#566bbd'))      # the far and the near sheet of a country
-DARK = dict(ottoline=('#6f3165','#c987bb'), radomir=('#184f5e','#63b3c2'), casimir=('#b57a22','#f0c877'), florian=('#2f3f82','#97a7e4'))        # what stands on it, tone on tone
-COAT = dict(ottoline='#d2458c', radomir='#4fc0d6', casimir='#a4560f', florian='#8ea2f0')                                                      # soldiers must stand out from every country
-MARK = dict(ottoline='#c2549a', radomir='#3fa0b4', casimir='#e79a14', florian='#5f78d6')                                                      # gates, flags, shields
+RULERS = dict(ottoline=ottoline, radomir=radomir, casimir=casimir, florian=florian, halvard=halvard, isaura=isaura, anselm=anselm, sibylle=sibylle)
+LAND = dict(ottoline=('#8a3f7c','#a55594'), radomir=('#22687a','#2f8496'), casimir=('#c98a26','#e2a53a'), florian=('#3c4f9c','#566bbd'),
+            halvard=('#46566a','#61748a'), isaura=('#573b86','#7353a8'), anselm=('#9c8358','#bda377'), sibylle=('#8e3a26','#b4553a'))                 # the far and the near sheet of a country
+DARK = dict(ottoline=('#6f3165','#c987bb'), radomir=('#184f5e','#63b3c2'), casimir=('#b57a22','#f0c877'), florian=('#2f3f82','#97a7e4'),
+            halvard=('#344254','#a9bccf'), isaura=('#432c69','#a48ad6'), anselm=('#7d6742','#e6d3ab'), sibylle=('#6d2a1b','#e59a7e'))                 # what stands on it, tone on tone
+COAT = dict(ottoline='#d2458c', radomir='#4fc0d6', casimir='#a4560f', florian='#8ea2f0', halvard='#d3e0ec', isaura='#b99cf4', anselm='#f3e2b8', sibylle='#2f2630')                                                      # soldiers must stand out from every country
+MARK = dict(ottoline='#c2549a', radomir='#3fa0b4', casimir='#e79a14', florian='#5f78d6', halvard='#7f98b0', isaura='#8d6bd0', anselm='#d3b981', sibylle='#d0603f')                                                      # gates, flags, shields
 Z = lambda y: 1.34+(y-180)*.0052                             # whatever stands further forward lies on top
 index = {}
 def piece(name, ref, box, catch, draw, samples=200):
@@ -46,10 +48,10 @@ def land_top(k,r):
     c,c2=LAND[r]; d,l=DARK[r]; f=(lambda x:x) if k==0 else (lambda x:412-x)
     a=smooth([(-40,252),(20,254),(58,246),(84,224),(112,202),(156,184),(206,176)],10,False); b=smooth([(-40,270),(24,272),(66,262),(94,240),(120,218),(160,200),(206,192)],10,False)
     cut([(f(x),y) for x,y in [(-40,600)]+a+[(206,600)]],.70+.004*k,c); cut([(f(x),y) for x,y in [(-40,600)]+b+[(206,600)]],.78+.004*k,c2)
-    if r in ('radomir','ottoline'):
+    if r in ('radomir','ottoline','halvard'):
         for x,y,h in ((30,272,22),(18,276,28),(43,271,18)): pine(f(x),y,h,d)
     else:
-        for x,y,w in ((22,277,13),(38,275,15)): house(f(x),y,w,l if r=='florian' else d,d)
+        for x,y,w in ((22,277,13),(38,275,15)): house(f(x),y,w,l if r in ('florian','isaura','sibylle') else d,d)
 for r in LAND:
     for k in (0,1): piece(f'land-{r}-{k}', (0,0), (0,150,212,296) if k==0 else (200,150,212,296), -.2, lambda: land_top(k,r), 140)
 def land_front(r):
@@ -123,6 +125,84 @@ def fortress2(x,y):
     for d in (-1,1): w=5.4; q=x+d*18; cut([(q-w,y+1),(q-w,y-26),(q-w+3,y-26),(q-w+3,y-23),(q-1.4,y-23),(q-1.4,y-26),(q+1.4,y-26),(q+1.4,y-23),(q+w-3,y-23),(q+w-3,y-26),(q+w,y-26),(q+w,y+1)],z+.05,'#cbb994'); win(q,y-12,z+.09,2.4,6); strip([(q,y-26),(q,y-35)],1.1,z+.04,'#2a1a20'); cut([(q,y-35),(q+8,y-32.6),(q,y-30)],z+.06,'#d23b33')
 for n,f in dict(toll=toll,inn=inn,opera=opera,fortress=fortress,warehouse=warehouse,chancery=chancery,empty=empty_plot,fortress2=fortress2).items(): piece(f'plot-{n}', R0, (-42,-62,96,96), 1.268, lambda: f(*R0))
 
+# ================= the valley grows, and shows how its ruler is doing =================
+def cottage(x,y,w,rf=RF,wall=WALL): z=Z(y); cut(smooth(circ(x,y+.6,w*.72,w*.2,12),2),1.275,'#3f7d45'); cut(rect(x-w/2,y-w*.56,w,w*.56),z,wall); cut([(x-w*.62,y-w*.54),(x-w*.4,y-w*1.02),(x+w*.4,y-w*1.02),(x+w*.62,y-w*.54)],z+.03,rf); win(x-w*.2,y-w*.14,z+.03,w*.17,w*.24); win(x+w*.2,y-w*.14,z+.03,w*.17,w*.24)
+def church(x,y): z=Z(y); cut(rect(x-9,y-11,18,11),z,WALL); cut([(x-11,y-11),(x-7,y-18),(x+9,y-18),(x+11,y-11)],z+.03,'#4a5f8c'); cut(rect(x-12,y-23,8,23),z+.04,WALL); cut([(x-13.4,y-23),(x-8,y-40),(x-2.6,y-23)],z+.07,'#4a5f8c'); cut(circ(x-8,y-17,2.2,n=12),z+.07,'#f0b93e'); [win(x+k,y-3,z+.03,2.2,5) for k in (0,5)]
+def duchy():
+    for x,y,w,c in ((191,218,12,RF),(219,215,12,'#a8432e'),(232,298,12,'#7d4a34'),(178,297,12,RF)): cottage(x,y,w,c)
+def princes():
+    church(206,214)
+    for x,y,w,c in ((108,300,12,'#a8432e'),(97,284,11,RF),(246,304,11,RF),(228,340,12,'#4a5f8c'),(186,343,12,'#a8432e'),(312,290,11,'#7d4a34'),(166,304,11,'#7d4a34')): cottage(x,y,w,c)
+piece('town-1', (0,0), (90,186,240,170), 1.262, duchy); piece('town-2', (0,0), (80,166,250,190), 1.262, princes)
+def maypole(x,y):
+    z=Z(y); base(x,y,15); strip([(x,y),(x,y-38)],2.2,z+.05,'#fff6e8'); [strip([(x-1.1,y-4-7*i),(x+1.1,y-7-7*i)],2,z+.07,'#c4354a') for i in range(5)]; cut(circ(x,y-39,3,n=16),z+.09,'#f0b93e')
+    for d,c in ((-15,'#c4354a'),(-9,'#f0b93e'),(9,'#2f8496'),(15,'#d2458c')): strip(smooth([(x,y-36),(x+d*.5,y-24),(x+d,y-3)],6,False),1.8,z+.02,c)
+    cut(smooth(circ(x,y-29,8,2.6,16),1),z+.1,'#5aa24f')
+def posthouse(x,y):
+    z=Z(y); base(x,y,19); cut(rect(x-15,y-16,20,16),z,WALL); cut([(x-18,y-16),(x-12,y-26),(x+2,y-26),(x+8,y-16)],z+.04,'#e0a31e'); win(x-10,y-5,z+.03); win(x-1,y-5,z+.03); cut(circ(x-5,y-20.6,3.4,n=16),z+.07,'#fff6e8',holes=[circ(x-5,y-20.6,1.7,n=12)[::-1]])
+    cut(smooth([(x+7,y-10,1),(x+19,y-10,1),(x+20,y-2),(x+6,y-2)],4),z+.06,'#f0b93e'); cut(rect(x+10,y-9,6,4),z+.09,'#3a2030'); [cut(circ(x+k,y-.6,2.6,n=14),z+.1,'#3a2030') for k in (9,17)]
+def university(x,y):
+    z=Z(y); base(x,y,20); cut(rect(x-17,y-15,34,15),z,WALL); cut(rect(x-18.6,y-17,37.2,3),z+.03,'#e0c9a0'); cut(rect(x-7,y-24,14,9),z+.02,WALL); cut(smooth([(x-8,y-24,1),(x-6,y-31),(x,y-35),(x+6,y-31),(x+8,y-24,1)],6),z+.05,'#54366b'); strip([(x,y-34),(x,y-40)],1.2,z+.04,'#f0b93e'); cut(circ(x,y-19.6,2.8,n=14),z+.06,'#f0b93e'); [cut(rect(x-15+5.6*i,y-13.6,2.4,13.6),z+.04,'#fffaf0') for i in range(6)]; [win(x-11+5.6*i,y-2,z+.03,2.2,8) for i in range(5)]
+def column(x,y):
+    z=Z(y); base(x,y,13); cut(rect(x-8,y-4,16,4),z,'#e0c9a0'); cut(rect(x-3,y-27,6,24),z+.02,'#fffaf0'); cut(rect(x-5.4,y-30,10.8,3.4),z+.04,'#e0c9a0')
+    cut(smooth([(x-10,y-38),(x-4,y-36),(x-2,y-45),(x+3,y-49),(x+3,y-39),(x+8,y-40),(x+11,y-37.6),(x+7,y-35),(x+2,y-31),(x-4,y-32)],5),z+.07,'#fffaf0'); strip([(x+10,y-36.6),(x+15,y-34)],1.1,z+.08,'#5aa24f'); [cut(circ(x+12+2*i,y-36+2.6*i,1.3,n=8),z+.1,'#5aa24f') for i in range(2)]
+for n,f in dict(fair=maypole,post=posthouse,university=university,neutrality=column).items(): piece(f'mark-{n}', R0, (-34,-58,76,76), 1.268, lambda: f(*R0))
+def sacks(k):
+    x0,y0=R0
+    for x,y in ((0,0),(-9,2),(8,3),(-1,-8),(-15,-1),(14,-2))[:(1,3,6)[k-1]]:
+        x+=x0; y+=y0; z=Z(y)+.1; cut(smooth([(x-3,y-8),(x-6.4,y-2),(x-5,y+2),(x+5,y+2),(x+6.4,y-2),(x+3,y-8)],5),z,'#cf9050'); cut(smooth([(x-4,y-12),(x+4,y-12),(x+2,y-7.6),(x-2,y-7.6)],4),z+.02,'#b5763f'); cut(circ(x,y-2.6,2.6,n=14),z+.04,'#f0b93e',.2)
+for k in (1,2,3): piece(f'sacks-{k}', R0, (-32,-28,64,48), 1.40, lambda: sacks(k))
+def raven():
+    x,y=R0; z=1.9; cut(smooth([(x-9,y+1),(x-4,y-5),(x+1,y-9),(x+5,y-10),(x+10,y-7.6),(x+5.4,y-5.6),(x+4,y-1),(x-1,y+1.6)],5),z,'#1d1a2a'); cut(smooth([(x-10,y+3),(x-4,y-4),(x+1,y-4),(x-2,y+.6)],4),z+.03,'#3a3560'); cut(circ(x+4.6,y-7.8,.8,n=8),z+.04,'#f0b93e',.6); [strip([(x+k,y+1),(x+k,y+4)],.8,z-.01,'#1d1a2a') for k in (-1,1.6)]
+piece('raven', R0, (-18,-20,40,32), 1.82, raven, 160)
+def bunting():
+    for a,b,sag in (((168,238),(203,214),7),((209,214),(244,238),7)):
+        P=[(a[0]+(b[0]-a[0])*t/10,a[1]+(b[1]-a[1])*t/10+sag*math.sin(t/10*math.pi)) for t in range(11)]; strip(P,1,2.0,'#fff6e8')
+        for i in range(1,10): x,y=P[i]; cut([(x-2.3,y),(x+2.3,y),(x,y+6)],2.02,('#f0b93e','#c4354a','#2f8496')[i%3])
+piece('bunting', (0,0), (156,200,100,60), 1.92, bunting)
+def shabby():
+    for x,y in ((186,262),(228,262)): strip([(x-5,y-13),(x+5,y-3)],2.6,1.9,'#8d7355'); strip([(x+5,y-13),(x-5,y-3)],2.6,1.92,'#a68a68')
+    for x,y in ((172,268),(240,268),(206,268)): [strip(smooth([(x+k,y),(x+k*1.4,y-5),(x+k*2.4,y-8)],4,False),1.2,1.94,'#5d6b34') for k in (-3,-1,1,3)]
+piece('shabby', (0,0), (156,236,100,46), 1.86, shabby)
+def tents():
+    for x,y,w,c in ((178,328,25,'#c4354a'),(234,326,27,'#2f8496')):
+        z=Z(y)+.05; n=5
+        for i in range(n): a,b=x-w/2+w*i/n,x-w/2+w*(i+1)/n; cut([(a,y),(a,y-10),(b,y-10),(b,y)],z,c if i%2==0 else '#fff6e8'); cut([(x-w*.62+w*1.24*i/n,y-9),(x,y-25),(x-w*.62+w*1.24*(i+1)/n,y-9)],z+.03,c if i%2==0 else '#fff6e8')
+        strip([(x,y-24),(x,y-32)],1,z+.04,'#2a1a20'); cut([(x,y-32),(x+7,y-29.6),(x,y-27)],z+.06,'#f0b93e'); cut([(x-3.4,y),(x,y-8),(x+3.4,y)],z+.05,'#4a2a2a')
+piece('fair', (0,0), (154,288,104,52), 1.36, tents)
+def truce():
+    for i in range(14):
+        a=i*2*math.pi/14+.12; x,y=206+126*math.cos(a),268+82*math.sin(a)
+        if any(abs(x-u)<17 and abs(y-v)<17 for u,v in ((104,214),(308,214),(122,378),(136,344))): continue
+        z=Z(y)+.1; strip([(x,y),(x,y-17)],1.2,z,'#4a3324'); cut(smooth([(x,y-17,1),(x+6,y-15.6),(x+12,y-17,1),(x+12,y-9,1),(x+6,y-7.6),(x,y-9,1)],4),z+.02,'#fffaf0',.1)
+piece('truce', (0,0), (66,160,290,196), 1.30, truce)
+def folk(k):
+    x,y=R0; z=1.9; hat,coat,leg=(('#c98a26','#7d4a34','#3a2030'),('#fffaf0','#a83f78','#a83f78'),('#2a2230','#2f6b4c','#e9dcc0'),('#c4354a','#4a60b8','#3a2030'))[k]
+    if k==1: cut([(x-4.6,y),(x-1.8,y-8),(x+1.8,y-8),(x+4.6,y)],z,coat)
+    else: [strip([(x+a,y),(x+a*.4,y-5)],1.7,z,leg) for a in (-2,2)]
+    cut(smooth([(x-2.6,y-4,1),(x-2.4,y-9),(x+2.4,y-9),(x+2.6,y-4,1)],4),z+.02,coat); cut(circ(x+.2,y-11,2.1,n=14),z+.04,SKIN); cut(smooth([(x-3.4,y-11.8),(x,y-14.6),(x+3.6,y-11.8)],4),z+.06,hat)
+    if k==0: strip([(x+2,y-7),(x+6,y-12)],1,z+.05,'#4a3324'); cut(smooth(circ(x+6.6,y-13,2.6,2,10),1),z+.06,'#8a4a22')
+    if k==1: strip([(x+2,y-7),(x+4.6,y-15)],.8,z+.05,'#4a3324'); cut(smooth([(x-1.4,y-14.6,1),(x+4.8,y-19.6),(x+11,y-14.6,1)],5),z+.07,'#f0b93e')
+    if k==2: cut(rect(x+2.2,y-7,4.6,3.6),z+.05,'#b5763f')
+    if k==3: cut(circ(x+7,y-2.6,2.9,n=18),z+.05,'#d99a2b',holes=[circ(x+7,y-2.6,2.1,n=18)[::-1]]); strip([(x+2,y-6.6),(x+5,y-4)],.8,z+.05,'#4a3324')
+from rulers import SKIN
+for k in range(4): piece(f'folk-{k}', R0, (-14,-26,32,34), 1.82, lambda: folk(k), 160)
+def geese():
+    x,y=R0
+    for i,k in enumerate((1.15,.8,.72,.76)): a=x+9-8*i-(2 if i else 0); z=1.9; cut(smooth([(a-4*k,y-3*k),(a,y-4.6*k),(a+3*k,y-4*k),(a+4*k,y-9*k),(a+6.4*k,y-9.4*k),(a+5.4*k,y-3*k),(a+2*k,y-.6*k),(a-2*k,y-.6*k)],4),z,'#fffaf0' if i==0 else '#ffe08a'); cut([(a+6*k,y-9.4*k),(a+8.6*k,y-8.2*k),(a+6*k,y-7.6*k)],z+.02,'#f58a2a'); strip([(a,y),(a,y-1.4*k)],.8,z-.01,'#f58a2a')
+piece('geese', R0, (-26,-18,52,26), 1.82, geese, 160)
+def mill_house(x,y): z=Z(y); base(x,y,16); cut(rect(x-9,y-14,19,14),z,'#e7c48f'); cut([(x-12,y-14),(x-6,y-24),(x+7,y-24),(x+13,y-14)],z+.04,'#7d4a34'); win(x+3,y-5,z+.03)
+piece('mill', R0, (-26,-36,56,52), 1.268, lambda: mill_house(*R0))
+def wheel():
+    x,y=R0; z=1.9; cut(circ(x,y,9,n=30),z,'#5a2c22',holes=[circ(x,y,7,n=30)[::-1]]); [strip([(x+3*math.cos(a),y+3*math.sin(a)),(x+10.6*math.cos(a),y+10.6*math.sin(a))],1.8,z+.03,'#8a4a22') for a in [i*math.pi/4 for i in range(8)]]; cut(circ(x,y,3,n=14),z+.05,'#b98f63')
+piece('wheel', R0, (-18,-18,36,36), 1.84, wheel, 160)
+def puff():
+    x,y=R0; cut(smooth([(x-5,y+2),(x-6,y-2),(x-2,y-5),(x+3,y-5),(x+6,y-1),(x+4,y+3),(x-1,y+4)],5),2.0,'#fff6e8',.1)
+piece('puff', R0, (-14,-14,28,28), 1.9, puff, 120)
+def bird(v):
+    x,y=R0; k=(-7,3)[v]; cut(smooth([(x-13,y+k,1),(x-5,y-3),(x,y,1),(x+5,y-3),(x+13,y+k,1),(x+5,y+.4),(x,y+3.4),(x-5,y+.4)],5),1.0,'#2b1c3e')
+for v in (0,1): piece(f'bird-{v}', R0, (-20,-16,40,30), .9, lambda: bird(v), 120)
+
 # ================= borders: the colour of the mountains is the tension =================
 def ramp(t):
     a,b,k=((.50,.66,.86),(.96,.66,.14),max(0,t-15)/40) if t<55 else ((.96,.66,.14),(.90,.16,.10),min(1,(t-55)/30)); return '#%02x%02x%02x'%tuple(int(255*(a[i]+(b[i]-a[i])*k)) for i in range(3))
@@ -147,6 +227,7 @@ for v in (0,1): piece(f'flame-{v}', R0, (-14,-26,28,34), 1.6, lambda: flame(v))
 # ================= rulers and armies =================
 for r,f in RULERS.items():
     for d in (0,1): piece(f'ruler-{r}-{"left" if d else "right"}', R0, (-62,-48,124,200), -.45, lambda: f(*R0,1,.10,bool(d)), 260)
+for n,f in dict(historian=historian,steward=steward).items(): piece(f'person-{n}', R0, (-62,-48,124,200), -.45, lambda: f(*R0,1,.10,False), 260)
 def army(c,d):
     x0,y0=R0
     for row in range(2):
@@ -227,7 +308,18 @@ def bricks():
             x=-33+i*17-(8.5 if r%2 else 0); a,b=max(x,-33),min(x+15.4,17+(8.5 if r==0 else 0))
             if b-a>3: box(a,26-r*10,b-a,8.4,0+.012*((i+r)%3),('#c4503a','#b5432f','#d3624a')[(i+r)%3])
     line_([(36,30),(6,-22)],6,.16,WOOD); cut(at([(-14,-20),(8,-37),(21,-28),(17,-22),(9,-23),(-5,-10)]),.22,'#8d99a5')
-for n,f in dict(gift=gift,guarantee=scroll,marriage=rings,lend=purse,gather=spyglass,sell=sell,blackmail=dagger,forge=quill,rebels=torch,tolls=tolls,build=bricks).items(): piece(f'prop-{n}', R0, (-48,-50,96,96), -.22, f, 160)
+def pavilion():
+    for i in range(5): a,b=-29+11.6*i,-29+11.6*(i+1); c=RED if i%2==0 else CREAM; cut(at([(a,34),(a,2),(b,2),(b,34)]),.02*(i%2),c); cut(at([(-36+14.4*i,4),(0,-36),(-36+14.4*(i+1),4)]),.1+.02*(i%2),c); cut(smooth(at([(-36+14.4*i,3,1),(-36+14.4*i+2,11),(-36+14.4*i+12.4,11),(-36+14.4*(i+1),3,1)]),5),.14+.02*(i%2),c)
+    line_([(0,-35),(0,-50)],2,.12,WOOD); cut(at([(0,-50),(15,-45),(0,-40)]),.15,GOLD); cut(smooth(at([(-7,34,1),(-5,18),(0,12),(5,18),(7,34,1)]),5),.12,'#4a1a26')
+def opened():
+    box(-32,-10,64,44,0,'#ecd3a4'); box(-24,-34,48,48,.05,CREAM); [box(-18,-28+7*i,36 if i<4 else 18,2.4,.09,'#5b3a4c') for i in range(5)]; cut(at([(-32,-10),(0,14),(32,-10),(32,34),(-32,34)]),.13,'#f3dfba'); disc(16,8,15,.24,GOLD2); disc(16,8,11.6,.28,'#d8eef2'); line_([(26,19),(37,33)],6,.22,WOOD,8)
+def mortarboard():
+    shape([(-19,2),(19,2),(19,18),(10,25),(-10,25),(-19,18)],0,'#3a2a5e'); cut(at([(-40,-8),(0,-27),(40,-8),(0,11)]),.12,'#54366b'); disc(0,-9,3.4,.18,GOLD); line_([(0,-9),(25,-3),(28,16)],2,.2,GOLD); shape([(25,15),(31,15),(33,30),(23,30)],.2,GOLD,4)
+    for d in (-1,1): [shape([(d*(6+6*i),36-1.6*i),(d*(11+6*i),29-2*i),(d*(15+6*i),33-3*i),(d*(11+6*i),37-2*i)],.06,'#7fa63c',4) for i in range(4)]
+def dove():
+    shape([(-40,6),(-24,2),(-20,-10),(-26,-34),(-10,-32),(6,-18),(12,-10),(20,-18),(30,-18),(39,-11),(29,-7),(25,4),(10,17),(-8,18),(-22,14)],.1,'#fffaf0'); shape([(-20,-10),(-26,-34),(-10,-32),(6,-18),(10,-6),(-4,2)],.16,'#e6dfe6'); disc(29,-13,1.8,.2,'#2a1a20'); cut(at([(37,-13),(46,-9),(37,-7)]),.12,GOLD2)
+    line_([(42,-9),(34,8),(20,24)],1.8,.18,'#4c7a3a'); [shape([(x,y),(x+a,y-5),(x+2*a,y+1),(x+a,y+4)],.2,'#5aa24f',4) for x,y,a in ((38,-1,6),(35,5,-6),(30,12,6),(27,16,-6),(22,22,5))]
+for n,f in dict(fair=pavilion,post=opened,doctorate=mortarboard,neutrality=dove,gift=gift,guarantee=scroll,marriage=rings,lend=purse,gather=spyglass,sell=sell,blackmail=dagger,forge=quill,rebels=torch,tolls=tolls,build=bricks).items(): piece(f'prop-{n}', R0, (-48,-50,96,96), -.22, f, 160)
 
 # ================= the app's icon: two layers of 108 units; the launcher cuts any shape out of the middle 72 =================
 def icon_back():

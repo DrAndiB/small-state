@@ -1,7 +1,6 @@
 // Saving and the log of finished rounds. Everything stays on the device.
-import { DIFFICULTY } from '../../config/balance.ts';
 import { apply, newRound, RULES_VERSION } from '../engine/index.ts';
-import type { Choice, Difficulty, Outcome, State } from '../engine/index.ts';
+import type { Choice, Difficulty, Outcome, Rules, State } from '../engine/index.ts';
 
 export interface Session {
   state: State;
@@ -27,14 +26,24 @@ const write = (key: string, v: unknown): void => { try { localStorage.setItem(ke
 
 export function load(): Session | null {
   const s = read<Session>(SAVE);
-  return s && s.state?.v === RULES_VERSION ? { ...s, touched: Date.now() } : null;
+  if (!s?.state) return null;
+  // rounds from before the charters go on without what they never had
+  if (s.state.v === 1) s.state = { ...s.state, v: 2, standing: 0, charters: [], fairIn: 0, neutralIn: 0 };
+  return s.state.v === RULES_VERSION ? { ...s, touched: Date.now() } : null;
 }
 export const save = (s: Session): void => write(SAVE, s);
 export const forget = (): void => localStorage.removeItem(SAVE);
+/** Hands a text to another app on the phone; in the browser it is copied. True if it was copied. */
+export async function share(title: string, text: string): Promise<boolean> {
+  const { Capacitor } = await import('@capacitor/core');
+  if (Capacitor.isNativePlatform()) { const { Share } = await import('@capacitor/share'); await Share.share({ title, text }).catch(() => undefined); return false; }
+  await navigator.clipboard.writeText(text);
+  return true;
+}
 export const logs = (): LoggedRound[] => read<LoggedRound[]>(LOG) ?? [];
 
-export function begin(difficulty: Difficulty, years: number, seed = Math.floor(Math.random() * 4294967296)): Session {
-  const s: Session = { state: newRound(seed, { ...DIFFICULTY[difficulty], years }), choices: [], startedAt: new Date().toISOString(), seconds: 0, touched: Date.now() };
+export function begin(rules: Rules, seed = Math.floor(Math.random() * 4294967296)): Session {
+  const s: Session = { state: newRound(seed, rules), choices: [], startedAt: new Date().toISOString(), seconds: 0, touched: Date.now() };
   save(s);
   return s;
 }

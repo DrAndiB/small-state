@@ -1,7 +1,7 @@
 {
   "name": "small-state",
   "private": true,
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -10,6 +10,7 @@
     "test": "vitest run",
     "sim": "tsx sim/run.ts",
     "play": "tsx tools/play.ts",
+    "texts": "tsx tools/texts.ts",
     "android:sync": "npm run build && cap sync android"
   },
   "dependencies": {

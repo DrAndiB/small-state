@@ -1,7 +1,7 @@
 // Computer players. They see the round only through `known`, which hides what a human would not see.
 import { FORTRESS } from '../../config/balance.ts';
 import {
-  allLit, answerBlocked, atWar, blocked, clone, congressScore, EMPIRES, envoyBreaks, friendlyDebt, isOffer, lampsOf, legalActions, pairIx, step, viewOf,
+  allLit, answerBlocked, atWar, blocked, chartersOffered, clone, congressScore, EMPIRES, envoyBreaks, friendlyDebt, isOffer, lampsOf, legalActions, pairIx, step, viewOf,
 } from '../engine/index.ts';
 import { pick, rand } from '../engine/rng.ts';
 import type { Action, Answer, Choice, EmpireIx, State } from '../engine/index.ts';
@@ -17,7 +17,7 @@ export function known(s: State, own: { rng: number }): State {
   t.empires.forEach((emp, e) => {
     const v = view[e]!;
     const war = atWar(s, e as EmpireIx);
-    emp.appetite = v.appetite ?? (v.lamps.wants ? 66 : v.tell ? 55 : v.flicker ? 53 : 38);
+    emp.appetite = v.appetite ?? (v.lamps.wants ? 66 : v.tell && v.ruler !== 'isaura' ? 55 : v.flicker ? 53 : 38);
     if (v.lamps.wants && emp.appetite < 60) emp.appetite = 60;
     if (!v.lamps.wants && emp.appetite >= 60) emp.appetite = 59;
     emp.strength = v.strength ?? (war ? 45 : v.lamps.free ? 60 : 32);
@@ -33,6 +33,8 @@ const envoyChoice = (s: State, prefer: (i: number) => Answer[]): Choice => {
   const answer = prefer(i).find((a) => !answerBlocked(s, s.envoys[i]!, a)) ?? 'refuse';
   return { t: 'envoy', i, answer };
 };
+/** charters are drawn by lot, so the simulation shows which one is worth more */
+const anyCharter = (s: State, own: { rng: number }): Choice => ({ t: 'charter', c: pick(own, chartersOffered(s)!) });
 const act = (s: State, wishes: (Action | null | false | undefined)[]): Choice => {
   for (const w of wishes) if (w && !blocked(s, w)) return { t: 'act', action: w };
   return { t: 'pass' };
@@ -44,6 +46,7 @@ const inDanger = (s: State): EmpireIx | undefined => hungriest(s).find((e) => al
 const simple = (name: string, envoys: (s: State, i: number, own: { rng: number }) => Answer[], move: (s: State, own: { rng: number }) => Choice): Bot => ({
   name,
   choose(real, own) {
+    if (real.phase === 'charter') return anyCharter(real, own);
     if (real.phase !== 'envoys' && real.phase !== 'move') return { t: 'next' };
     const s = known(real, own);
     return s.phase === 'envoys' ? envoyChoice(s, (i) => envoys(s, i, own)) : move(s, own);
@@ -103,6 +106,7 @@ export const TRICKS: Bot[] = [
   trick('rebels', (s) => hungriest(s).map((e) => ({ a: 'rebels', e }))),
   trick('walls', (s) => [s.fortress < FORTRESS.max && { a: 'build', b: 'fortress' }, ...hungriest(s).map((e) => ({ a: 'gift', e }))].filter(Boolean) as Action[]),
   trick('blackmail', (s) => [...s.secrets.map((c) => ({ a: 'blackmail', secret: c.id }) as Action), { a: 'build', b: 'inn' }, ...hungriest(s).map((e) => ({ a: 'gather', e }) as Action)]),
+  trick('fairs', (s) => [{ a: 'fair' }, { a: 'post' }, { a: 'neutrality' }, ...hungriest(s).map((e) => ({ a: 'doctorate', e }) as Action), ...hungriest(s).map((e) => ({ a: 'gift', e }) as Action)]),
   trick('loans', (s) => [...EMPIRES.filter((e) => s.empires[e]!.debt === 0), ...others(hungriest(s)[0]!)].map((e) => ({ a: 'lend', e }))),
 ];
 
@@ -132,6 +136,7 @@ function worth(s: State): number {
 function idle(s: State): void {
   let i: number;
   if (s.phase === 'news') step(s, { t: 'next' });
+  if (s.phase === 'charter') step(s, { t: 'charter', c: chartersOffered(s)![0] });
   while (s.phase === 'envoys' && (i = s.envoys.findIndex((v) => !v.answer)) >= 0) step(s, { t: 'envoy', i, answer: 'refuse' });
   if (s.phase === 'move') step(s, { t: 'pass' });
   if (s.phase === 'reckoning') step(s, { t: 'next' }); // the empires move, or the congress meets
@@ -141,6 +146,7 @@ const LUCK = 3;
 const skilled: Bot = {
   name: 'skilled',
   choose(real, own) {
+    if (real.phase === 'charter') return anyCharter(real, own);
     if (real.phase !== 'envoys' && real.phase !== 'move') return { t: 'next' };
     const i = real.envoys.findIndex((v) => !v.answer);
     const options: Choice[] = real.phase === 'envoys'

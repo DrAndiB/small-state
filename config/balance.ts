@@ -3,11 +3,19 @@ import type { BuildingId, Difficulty, RulerId, Rules } from '../src/engine/types
 
 export const LENGTHS = [8, 12, 14] as const;
 
-export const DIFFICULTY: Record<Difficulty, Omit<Rules, 'years'>> = {
+export const DIFFICULTY: Record<Exclude<Difficulty, 'custom'>, Omit<Rules, 'years'>> = {
   easy:   { difficulty: 'easy',   startGold: 45, growth: 0.6,  preview: 'exact',     caught: 0.7, warning: 1,   tell: 1,    revealed: 1 },
   normal: { difficulty: 'normal', startGold: 35, growth: 1.05, preview: 'direction', caught: 1.0, warning: 0.5, tell: 0.85, revealed: 0 },
   hard:   { difficulty: 'hard',   startGold: 25, growth: 1.0,  preview: 'none',      caught: 1.2, warning: 0,   tell: 0.4,  revealed: 0 },
 };
+
+/** What the custom mode offers. How much is shown also decides how often invasions are announced and rulers give themselves away. */
+export const CUSTOM = {
+  startGold: { from: 0, to: 100, step: 5 },
+  growth: { from: 0.4, to: 1.6, step: 0.1 },
+  caught: { from: 0, to: 2, step: 0.2 },
+  like: { exact: 'easy', direction: 'normal', none: 'hard' },
+} as const;
 
 export const LAMP = {
   wants: 60,        // appetite at or above: wants you
@@ -25,6 +33,10 @@ export const RULER: Record<RulerId, {
   casimir:  { strength: 54, cap: 64, drift: 9, guaranteeTrust: 40, tension: 0 },
   radomir:  { strength: 72, cap: 86, drift: 4, guaranteeTrust: 48, tension: 4 },
   florian:  { strength: 60, cap: 70, drift: 5, guaranteeTrust: 55, tension: 2 },
+  halvard:  { strength: 64, cap: 74, drift: 8, guaranteeTrust: 45, tension: 2 },
+  isaura:   { strength: 52, cap: 62, drift: 6, guaranteeTrust: 30, tension: 0 },
+  anselm:   { strength: 58, cap: 68, drift: 7, guaranteeTrust: 45, tension: 1 },
+  sibylle:  { strength: 58, cap: 68, drift: 10, guaranteeTrust: 50, tension: 1 },
 };
 
 export const SPECIAL = {
@@ -42,6 +54,11 @@ export const SPECIAL = {
   florianHighTrust: 65, florianHigh: -4,
   florianLowTrust: 50, florianLow: 9,
   florianPerGrievance: 3,
+  halvardStall: 2,          // being kept waiting offends him twice as much, and he adds a grievance
+  isauraRumour: 0.12,       // yearly chance that people ask about the boy's age
+  isauraFalls: 0.6,         // chance that she falls in the year after
+  anselmLastWord: 2,        // the second action of a year counts this much with him
+  sibylleTreaty: 3,         // yearly appetite while a promise or a guarantee exists between you
 };
 
 export const AGENDA = {
@@ -81,7 +98,7 @@ export const TRUST = {
   kept: 4, broken: -15,
 };
 
-export const PROMISE = { max: 3, lowTolls: 2, noFortress: 4, noGuarantee: 3, brokenAppetite: 14, keptAppetite: -3 };
+export const PROMISE = { max: 3, lowTolls: 2, noFortress: 4, noGuarantee: 3, brokenAppetite: 14, keptAppetite: -3, halvardShare: 0.5 };
 
 export const ACTION = {
   gift:      { cost: 18, appetite: -11, spoils: 0.45, forgets: 0.25 }, // each remembered gift makes the next one worth less
@@ -93,6 +110,11 @@ export const ACTION = {
   blackmail: { appetite: -18, trust: -3 },
   forge:     { cost: 8, tension: 36, found: 0.28, foundAppetite: 8, foundTrust: -15 },
   rebels:    { cost: 18, strength: -18, found: 0.3, foundAppetite: 14, foundTrust: -8 },
+  // unlocked by the charters
+  fair:       { perRoad: 12, appetite: -8, trust: 4, pause: 2 },            // pause: years until it can be done again
+  post:       { cost: 8, found: 0.2, foundAppetite: 5, foundTrust: -8 },
+  doctorate:  { cost: 20, appetite: -6 },
+  neutrality: { cost: 25, trust: 55, years: 2, pause: 3 },
 };
 
 export const BUILDING: Record<BuildingId, { cost: number }> = {
@@ -118,4 +140,4 @@ export const ENVOY = {
 
 export const SUCCESSION = { chance: 0.04, from: 4, appetite: 38 };
 
-export const CONGRESS = { sign: 12, guarantee: 10, married: 10, friendlyDebt: 8, grievance: 9, armed: 100 };
+export const CONGRESS = { sign: 12, guarantee: 10, married: 10, doctor: 12, friendlyDebt: 8, grievance: 9, armed: 100 };

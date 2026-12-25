@@ -4,6 +4,7 @@ import { holdsGuarantee, PAIRS, pairIx } from '../engine/index.ts';
 import type { EmpireIx, EmpireView, Lamps, RulerId, State } from '../engine/index.ts';
 import { atWar, heat, sceneOf, tensionShown } from './scene.ts';
 import type { Item } from './scene.ts';
+import { useSettings } from './settings.ts';
 import { landOf, rulerOf, t } from './text.ts';
 import BOX from './stage/stage.json';
 
@@ -11,6 +12,8 @@ const files = import.meta.glob<string>('./stage/*.webp', { eager: true, query: '
 export const picture = (n: string): string => files[`./stage/${n}.webp`]!;
 /** pictures are fetched before the curtain opens */
 export const warmUp = (): void => { for (const url of Object.values(files)) new Image().src = url; };
+/** the wall behind everything below the stage */
+export const night = { backgroundImage: `url(${picture('backstage')})` };
 
 /** One paper piece. It is placed by its reference point; the box says where the picture lies around it. */
 export function Piece({ n, x = 0, y = 0, scale = 1, cls = '' }: { n: string; x?: number; y?: number; scale?: number; cls?: string }) {
@@ -19,7 +22,7 @@ export function Piece({ n, x = 0, y = 0, scale = 1, cls = '' }: { n: string; x?:
     style={{ left: `${l}px`, top: `${top}px`, width: `${w}px`, height: `${h}px`, transformOrigin: `${-l}px ${-top}px`, translate: `${x}px ${y}px`, ...(scale !== 1 && { scale: `${scale}` }) }} />;
 }
 const Show = ({ i }: { i: Item }) => i.path
-  ? <div class="cart" style={{ offsetPath: `path('${i.path}')`, animationDuration: `${i.time}s`, animationDelay: `${i.wait}s` }}><Piece n={i.piece} /></div>
+  ? <div class={i.cls ?? 'cart'} style={{ offsetPath: `path('${i.path}')`, animationDuration: `${i.time}s`, animationDelay: `${i.wait}s`, '--t': `${i.time}s`, '--w': `${i.wait}s` }}><Piece n={i.piece} /></div>
   : <Piece n={i.piece} x={i.x} y={i.y} {...(i.scale && { scale: i.scale })} {...(i.cls && { cls: i.cls })} />;
 
 export type Lit = 'on' | 'off' | 'flicker';
@@ -46,21 +49,21 @@ export function Lantern({ kind, state, x = 0, y = 0 }: { kind: keyof Lamps; stat
 export const Bulb = ({ kind, state }: { kind: keyof Lamps; state: Lit }) => <span class="bulb"><Lantern kind={kind} state={state} /></span>;
 
 /** top of the figure and size, so that every face sits well in a small frame, wig or no wig */
-const FACE: Record<RulerId, [number, number]> = { ottoline: [-33, 0.76], radomir: [-26, 0.8], casimir: [22, 0.98], florian: [6, 0.92] };
+const FACE: Record<RulerId, [number, number]> = { ottoline: [-33, 0.76], radomir: [-26, 0.8], casimir: [22, 0.98], florian: [6, 0.92], halvard: [-6, 0.86], isaura: [-10, 0.84], anselm: [-46, 0.66], sibylle: [11, 0.95] };
 export function Portrait({ r, w = 88, zoom = 1 }: { r: RulerId; w?: number; zoom?: number }) {
   const [top, k] = FACE[r];
   return <div class="portrait"><Piece n={`ruler-${r}-right`} x={w / 2 - 4 * zoom} y={5 - top * k * zoom} scale={k * zoom} /></div>;
 }
 /** picture at the left of a choice: a prop, a building or a face */
 export const Pic = ({ n, r, colour }: { n?: string; r?: RulerId; colour?: string }) => (
-  <div class="pic" style={{ '--c': r ? COLOUR[r] : colour }}>{r ? <Portrait r={r} w={64} zoom={0.62} /> : <div class="mid"><Piece n={n!} y={n!.startsWith('plot') ? 19 : 0} scale={n!.startsWith('plot') ? 0.98 : 0.64} /></div>}</div>
+  <div class="pic" style={{ '--c': r ? COLOUR[r] : colour }}>{r ? <Portrait r={r} w={64} zoom={0.62} /> : <div class="mid"><Piece n={n!} y={n!.startsWith('plot') ? 19 : n!.startsWith('mark') ? 31 : 0} scale={/^(plot|mark)/.test(n!) ? 0.98 : 0.64} /></div>}</div>
 );
 
 const PLATE: [number, number][] = [[7, 52], [260, 52], [262, 389]];
 const LANTERNS: [number, number][] = [[76, 122], [336, 122], [202, 424]];
 const DISC: [number, number][] = [[206, 172], [44, 297], [368, 297]];
 const WAR_DISC: [number, number][] = [[206, 156], [35, 299], [377, 299]];
-export const COLOUR = { ottoline: '#a83f78', radomir: '#2a8090', casimir: '#d98f24', florian: '#4a60b8' } as const;
+export const COLOUR = { ottoline: '#a83f78', radomir: '#2a8090', casimir: '#d98f24', florian: '#4a60b8', halvard: '#56687a', isaura: '#6f4fa3', anselm: '#b0925f', sibylle: '#b04a2f' } as const;
 const STAR = Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, r = i % 2 ? 8.6 : 10.4; return `${i ? 'L' : 'M'}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`; }).join('') + 'Z';
 
 const Meter = ({ y, v, mark, cls, children }: { y: number; v: number; mark: number; cls: string; children: ComponentChildren }) => (
@@ -77,7 +80,7 @@ function Plate({ s, e, v }: { s: State; e: EmpireIx; v: EmpireView }) {
     <svg viewBox="0 0 146 56" class="plate" aria-hidden="true">
       <path d="M0 1L144 0L145 53.4L1 54.4Z" fill={c} /><path d="M6 3L142 2.4L142.6 50.8L6.4 51.4Z" class="paper" />
       <text x="13" y={known ? 16 : 20} class="land-name">{landOf(s, e)}</text>
-      <text x="13" y={known ? 29 : 37} class="who">{rulerOf(s, e).name.replace(' the Enlightened', '')}</text>
+      <text x="13" y={known ? 29 : 37} class="who">{rulerOf(s, e).plate}</text>
       {known && <><Meter y={34.4} v={v.appetite!} mark={60} cls="appetite">{SIGN.wants}</Meter><Meter y={44} v={v.strength!} mark={40} cls="strength"><path d="M-6 6L6 -6M-6.4 1.4L-1.4 6.4" /></Meter></>}
       {v.signs !== null && (v.signs
         ? <g transform="translate(131.4 41)" class="wax"><path d={STAR} /><circle r="6.2" /><path d="M-3.2 .2l2.3 2.8l4.4 -5.8" class="tick" /></g>
@@ -121,19 +124,56 @@ export function House({ children, over, front, cls = '', shut, wide = false }: {
   );
 }
 
-/** The whole theatre. When the year changes the curtain falls, the scene is changed behind it, and it opens again. */
+/** Moves the layers of the stage a little when the phone is tilted, as if you looked into the theatre from the side. */
+function useTilt(on: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!on || !el || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    let home: [number, number] | null = null, x = 0, y = 0, tx = 0, ty = 0, frame = 0;
+    const draw = (): void => { x += (tx - x) * 0.14; y += (ty - y) * 0.14; el.style.setProperty('--x', x.toFixed(3)); el.style.setProperty('--y', y.toFixed(3)); frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.01 ? requestAnimationFrame(draw) : 0; };
+    const turn = (ev: DeviceOrientationEvent): void => {
+      if (ev.gamma === null || ev.beta === null) return;
+      home ??= [ev.gamma, ev.beta];
+      home = [home[0] + (ev.gamma - home[0]) * 0.01, home[1] + (ev.beta - home[1]) * 0.01]; // however the phone is held becomes straight ahead
+      const to = (d: number): number => Math.max(-1, Math.min(1, d / 16));
+      tx = to(ev.gamma - home[0]); ty = to(ev.beta - home[1]); if (!frame) frame = requestAnimationFrame(draw);
+    };
+    addEventListener('deviceorientation', turn);
+    return () => { removeEventListener('deviceorientation', turn); cancelAnimationFrame(frame); el.style.removeProperty('--x'); el.style.removeProperty('--y'); };
+  }, [on]);
+  return ref;
+}
+
+/** Rulers nod at what pleased them and start at what didn't, if the difficulty lets the player know. */
+const moodOf = (was: EmpireView | undefined, now: EmpireView): string => {
+  if (!was || was.ruler !== now.ruler || was.appetite === null || now.appetite === null) return '';
+  const d = now.appetite - was.appetite;
+  return d <= -5 ? 'nod' : d >= 5 ? 'huff' : '';
+};
+
+const CLOSE = 480, HOLD = 720;
+/** The whole theatre. When the year changes the curtain falls, a sign names the year, the scene is changed behind it, and it opens again. */
 export function Stage({ s, view, onPick, children }: { s: State; view: EmpireView[]; onPick: (e: EmpireIx) => void; children: ComponentChildren }) {
   const [shown, setShown] = useState({ s, view });
   const [shut, setShut] = useState(true);
-  useEffect(() => { const id = setTimeout(() => setShut(false), 120); return () => clearTimeout(id); }, []);
+  const mood = useRef<string[]>([]), before = useRef(view);
+  const { tilt } = useSettings(), layers = useTilt(tilt);
+  useEffect(() => { const id = setTimeout(() => setShut(false), HOLD); return () => clearTimeout(id); }, []);
   useEffect(() => {
     if (shown.s.year === s.year) { setShown({ s, view }); return; }
     setShut(true);
-    const id = setTimeout(() => { setShown({ s, view }); setShut(false); }, 520);
-    return () => clearTimeout(id);
+    const change = setTimeout(() => setShown({ s, view }), CLOSE), open = setTimeout(() => setShut(false), CLOSE + HOLD);
+    return () => { clearTimeout(change); clearTimeout(open); };
   }, [s]);
   const now = shown.s.year === s.year ? { s, view } : shown;
-  const items = useMemo(() => sceneOf(now.s, now.view), [now.s]);
+  const depths = useMemo(() => {
+    mood.current = now.view.map((v, e) => moodOf(before.current[e], v)); before.current = now.view;
+    const out: Item[][] = [];
+    for (const i of sceneOf(now.s, now.view)) { const last = out.at(-1); if (last && (last[0]!.depth ?? 0) === (i.depth ?? 0)) last.push(i); else out.push([i]); }
+    return out;
+  }, [now.s]);
+  const moody = (i: Item): Item => { const e = i.piece.startsWith('ruler-') ? Number(i.key[0]) : -1; return e >= 0 && mood.current[e] ? { ...i, cls: `${i.cls} ${mood.current[e]}` } : i; };
   return (
     <House shut={shut} front={children} over={<>
       {now.view.map((v, e) => <div key={`l${e}`} class="lanterns">{KINDS.map((k, q) => (
@@ -142,8 +182,9 @@ export function Stage({ s, view, onPick, children }: { s: State; view: EmpireVie
         <button key={e} class={`court c${e}`} data-empire={e} aria-label={landOf(s, e as EmpireIx)} onClick={() => onPick(e as EmpireIx)}>
           <div style={{ left: `${PLATE[e]![0] - (e === 2 ? 158 : e === 1 ? 260 : 0)}px` }}><Plate s={now.s} e={e as EmpireIx} v={now.view[e] ?? v} /></div>
         </button>))}
+      <div class="year-sign" aria-hidden="true"><b>{t(s.year === s.rules.years ? 'curtain.last' : 'curtain.year', { year: s.year })}</b><span>{t(`standing.${s.standing}`)}</span></div>
     </>}>
-      {items.map((i) => <Show key={i.key} i={i} />)}
+      <div ref={layers} class="layers">{depths.map((list) => <div key={list[0]!.piece} class="layer" style={{ '--d': list[0]!.depth ?? 0 }}>{list.map((i) => <Show key={i.key} i={moody(i)} />)}</div>)}</div>
       <svg viewBox="0 0 412 446" class="ground" role="img" aria-label={t('map.hint')}>
         {['M0 100H206V186L84 266L0 304Z', 'M412 100H206V186L328 266L412 304Z', 'M0 304L84 266L120 350H292L328 266L412 304V446H0Z'].map((d, e) => <path key={d} d={d} class="touch" onClick={() => onPick(e as EmpireIx)} />)}
         <Borders s={now.s} />

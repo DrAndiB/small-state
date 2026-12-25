@@ -1,12 +1,14 @@
 import { ACTION, AGENDA, BUILDING, FORTRESS, LAMP, RULER } from '../../config/balance.ts';
-import { appetite, atWar, discovered, enemyOf, favour, gold, grieve, has, holdsGuarantee, note, others, strength, tense, trust } from './core.ts';
+import { appetite, atWar, discovered, enemyOf, favour, gold, grieve, has, holdsGuarantee, neutral, note, others, strength, tense, trust } from './core.ts';
 import { breakPromises } from './promises.ts';
+import { rand } from './rng.ts';
+import { regentFalls } from './rulers.ts';
 import type { Action, BuildingId, EmpireIx, State, TollLevel } from './types.ts';
 import { EMPIRES } from './types.ts';
 
 export const BUILDINGS: readonly BuildingId[] = ['toll', 'warehouse', 'inn', 'chancery', 'opera', 'fortress'];
 
-export function costOf(a: Action): number {
+export function costOf(s: State, a: Action): number {
   switch (a.a) {
     case 'gift': return ACTION.gift.cost;
     case 'guarantee': return ACTION.guarantee.cost;
@@ -16,6 +18,10 @@ export function costOf(a: Action): number {
     case 'forge': return ACTION.forge.cost;
     case 'rebels': return ACTION.rebels.cost;
     case 'build': return BUILDING[a.b].cost;
+    case 'fair': return ACTION.fair.perRoad * s.empires.filter((e) => e.road).length;
+    case 'post': return ACTION.post.cost;
+    case 'doctorate': return ACTION.doctorate.cost;
+    case 'neutrality': return ACTION.neutrality.cost;
     default: return 0;
   }
 }
@@ -30,13 +36,13 @@ export function guaranteeRefusal(s: State, e: EmpireIx): string | null {
 
 /** Why an action is impossible right now, or null. Only uses what the player can see. */
 export function blocked(s: State, a: Action): string | null {
-  if (s.gold < costOf(a)) return 'gold';
+  if (s.gold < costOf(s, a)) return 'gold';
   switch (a.a) {
     case 'guarantee':
       if (s.trust < LAMP.trust) return 'trust';
       if (atWar(s, a.e)) return 'war';
       if (s.empires[a.e]!.guaranteeUntil > s.year) return 'already';
-      return guaranteeRefusal(s, a.e);
+      return neutral(s) ? 'neutral' : guaranteeRefusal(s, a.e);
     case 'marriage':
       if (s.empires[a.e]!.married) return 'already';
       if (s.empires.filter((e) => e.married).length >= ACTION.marriage.max) return 'relatives';
@@ -53,9 +59,16 @@ export function blocked(s: State, a: Action): string | null {
       if (a.b === 'fortress' && has(s, 'fortress')) return s.fortress >= FORTRESS.max ? 'max' : null;
       if (has(s, a.b)) return 'already';
       return s.plots.includes(null) ? null : 'plots';
+    case 'fair': return !s.charters.includes('fair') ? 'charter' : !s.empires.some((e) => e.road) ? 'roads' : lately(s, s.fairIn, ACTION.fair.pause) ? 'lately' : null;
+    case 'post': return !s.charters.includes('post') ? 'charter' : s.secrets.length >= ACTION.gather.hand ? 'hand' : null;
+    case 'doctorate': return !s.charters.includes('university') ? 'charter' : s.empires[a.e]!.doctor ? 'already' : null;
+    case 'neutrality': return !s.charters.includes('neutrality') ? 'charter' : lately(s, s.neutralIn, ACTION.neutrality.pause) ? 'lately' : s.trust < ACTION.neutrality.trust ? 'neutralTrust' : null;
     default: return null;
   }
 }
+
+/** some things can't be done again at once */
+const lately = (s: State, year: number, pause: number): boolean => year > 0 && s.year - year < pause;
 
 export function allActions(s: State): Action[] {
   const list: Action[] = [];
@@ -69,6 +82,10 @@ export function allActions(s: State): Action[] {
   }
   for (const level of [0, 1, 2] as TollLevel[]) list.push({ a: 'tolls', level });
   for (const b of BUILDINGS) list.push({ a: 'build', b });
+  if (s.charters.includes('fair')) list.push({ a: 'fair' });
+  if (s.charters.includes('post')) list.push({ a: 'post' });
+  if (s.charters.includes('university')) for (const e of EMPIRES) list.push({ a: 'doctorate', e });
+  if (s.charters.includes('neutrality')) list.push({ a: 'neutrality' });
   return list;
 }
 export const legalActions = (s: State): Action[] => allActions(s).filter((a) => !blocked(s, a));
@@ -100,8 +117,15 @@ export function lendTo(s: State, e: EmpireIx, why: string): void {
   }
 }
 
-export function perform(s: State, a: Action): void {
-  gold(s, -costOf(a), `cost.${a.a}`);
+/** `last`: this is the second action of the year, the one Anselm remembers. */
+export function perform(s: State & { lastWord?: boolean }, a: Action, last = false): void {
+  if (last) s.lastWord = true;
+  deed(s, a);
+  delete s.lastWord;
+}
+
+function deed(s: State, a: Action): void {
+  gold(s, -costOf(s, a), `cost.${a.a}`);
   switch (a.a) {
     case 'gift': {
       const emp = s.empires[a.e]!;
@@ -134,6 +158,7 @@ export function perform(s: State, a: Action): void {
       gold(s, ACTION.sell.gold, 'secretSold');
       tense(s, card.about, a.to, ACTION.sell.tension);
       note(s, 'did.sell', { e: card.about, f: a.to });
+      if (s.empires[card.about]!.ruler === 'isaura') { regentFalls(s, card.about); break; } // there is only one secret in Corvane
       if (discovered(s, ACTION.sell.found)) {
         appetite(s, card.about, ACTION.sell.foundAppetite, 'saleFound');
         trust(s, ACTION.sell.foundTrust, 'saleFound');
@@ -184,6 +209,36 @@ export function perform(s: State, a: Action): void {
       if (!has(s, a.b)) s.plots[s.plots.indexOf(null)] = a.b;
       if (a.b === 'inn') s.innYear = s.year;
       note(s, 'did.build', { what: a.b, n: s.fortress });
+      break;
+    case 'fair':
+      s.fairIn = s.year;
+      for (const e of EMPIRES) if (s.empires[e]!.road) appetite(s, e, ACTION.fair.appetite, 'fair');
+      trust(s, ACTION.fair.trust, 'fair');
+      note(s, 'did.fair');
+      break;
+    case 'post': {
+      for (const emp of s.empires) emp.agendaKnown = true;
+      const about = [...EMPIRES]; about.splice(Math.floor(rand(s) * 3), 1);
+      for (const e of about) if (s.secrets.length < ACTION.gather.hand) s.secrets.push({ id: s.nextSecret++, about: e });
+      note(s, 'did.post');
+      if (discovered(s, ACTION.post.found)) {
+        for (const e of EMPIRES) appetite(s, e, ACTION.post.foundAppetite, 'postFound');
+        trust(s, ACTION.post.foundTrust, 'postFound');
+        s.lied = true;
+        note(s, 'found.post');
+      }
+      break;
+    }
+    case 'doctorate':
+      s.empires[a.e]!.doctor = true;
+      appetite(s, a.e, ACTION.doctorate.appetite * (s.empires[a.e]!.agenda === 'vanity' ? AGENDA.vanityGift : 1), 'doctorate');
+      favour(s, a.e, 0.5);
+      note(s, 'did.doctorate', { e: a.e });
+      break;
+    case 'neutrality':
+      s.neutralIn = s.year;
+      for (const emp of s.empires) emp.guaranteeUntil = 0;
+      note(s, 'did.neutrality');
       break;
   }
 }

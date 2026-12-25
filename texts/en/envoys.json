@@ -210,5 +210,240 @@
       "His Majesty has published your silence, with commentary. The second edition asks for more.",
       "The King thanks you for the time to reflect. He has reflected upwards."
     ]
+  },
+  "halvard": {
+    "tribute": [
+      "His Majesty expects {n} gold on the third of March at noon. At five past, it will be a different conversation.",
+      "The King is having the clocks of Osterby regulated, at a cost of {n} gold. He feels that you have profited from knowing the time.",
+      "Your contribution of {n} gold falls due this year. His Majesty mentions it now so that nobody has to run."
+    ],
+    "lowTolls": [
+      "The King's post coach lost four minutes at your toll gate, and he would like them back. Failing that, he will take low tolls for two years.",
+      "Counting coins on a bridge holds up the traffic, writes His Majesty. He proposes fewer coins."
+    ],
+    "noFortress": [
+      "His Majesty asks you not to build a fortress. Sieges are impossible to schedule.",
+      "The King has calculated that a fortress would add eleven days to any visit. He would rather you didn't."
+    ],
+    "noGuarantee": [
+      "{rival} has never once answered a letter by return of post. His Majesty asks you not to rely on such people.",
+      "The King asks you to take no guarantee from {rival}. He has met their army, and it was late."
+    ],
+    "closeRoad": [
+      "The carts from {rival} pass at no fixed hour. His Majesty would find it easier to bear if they did not pass at all.",
+      "Kindly close the road to {rival} by Tuesday. His Majesty has already struck it from the timetable."
+    ],
+    "passage": [
+      "His Majesty's army will cross your valley towards {rival} between nine and a quarter past four. Please keep the geese in.",
+      "The King requests passage to {rival}. A timetable is enclosed, with your village marked as a halt for soup."
+    ],
+    "loan": [
+      "His Majesty wishes to borrow {n} gold and will return it on the day agreed. He is the only man in Europe of whom this is true."
+    ],
+    "subsidy": [
+      "Enclosed are {n} gold, counted twice. His Majesty asks you to disappoint {rival} promptly.",
+      "The King sends {n} gold and one request. When {rival} calls to offer protection, be out."
+    ],
+    "offerGuarantee": [
+      "For {n} gold His Majesty guarantees your independence. It begins at midnight, and he will be awake.",
+      "The King will protect you for {n} gold. His help arrives when he says it will, which he understands is new in the trade."
+    ],
+    "offerTrade": [
+      "His Majesty offers clocks in exchange for cheese. He asks that the cheese be ready.",
+      "The King's merchants will call on the first Monday of the month at eight. By nine they will be gone, and so will your wool."
+    ],
+    "offerMarriage": [
+      "His Majesty offers you a niece. The wedding is on the ninth of June at eleven, and the bishop has been told to be brief."
+    ],
+    "swan": [
+      "His Majesty sends you a clock. It is set to his time."
+    ],
+    "returned": [
+      "You kept His Majesty waiting for a year. He has timed it.",
+      "The King was ready for your answer last spring and has been sitting in his coat ever since. The coat has raised the price."
+    ]
+  },
+  "isaura": {
+    "tribute": [
+      "The Queen Dowager is collecting {n} gold for His little Majesty's shoes. He does grow so, she says, and then she says that he doesn't.",
+      "His little Majesty has asked for a pony, and the pony comes to {n} gold. The Queen Dowager hopes you remember being a child.",
+      "The regency is expensive, and the Queen Dowager regrets that it must go on for some time. Your part is {n} gold."
+    ],
+    "lowTolls": [
+      "His little Majesty's toys pay toll at your bridge, and the Queen Dowager would like that to stop. The razor among them was packed by mistake.",
+      "The Queen Dowager asks for low tolls for two years. The King will still be a child then, so there is no hurry."
+    ],
+    "noFortress": [
+      "The Queen Dowager says that fortresses frighten the King. He is at a delicate age, and has been for a while.",
+      "The Queen Dowager asks you not to build walls. The boy would want to climb them, and he is not as light as he was."
+    ],
+    "noGuarantee": [
+      "The Queen Dowager would be sad to see you under the wing of {rival}. They ask such personal questions there.",
+      "Please take no guarantee from {rival}. They keep parish registers, and the Queen Dowager does not hold with it."
+    ],
+    "closeRoad": [
+      "Visitors from {rival} keep arriving with birthday presents. The Queen Dowager asks you to close the road.",
+      "The Queen Dowager is afraid the King might catch something from {rival}. She means an education."
+    ],
+    "passage": [
+      "The Queen Dowager's army would like to pass through to {rival}. The King will wave from his carriage, with the curtains drawn.",
+      "The regiment marching on {rival} needs your road. Its colonel is His little Majesty, who shaves, that is to say behaves, very nicely."
+    ],
+    "loan": [
+      "The Queen Dowager would like to borrow {n} gold until the King comes of age. She is not in a position to name a year."
+    ],
+    "subsidy": [
+      "The Queen Dowager sends {n} gold for sweets. In return, you are not to sit next to {rival}.",
+      "Here are {n} gold from the King's money box. He asks you not to play with {rival}."
+    ],
+    "offerGuarantee": [
+      "The Queen Dowager takes small things under her protection, and you are a small thing. It comes to {n} gold.",
+      "For {n} gold the Queen Dowager will vouch for you. She has vouched for stranger things."
+    ],
+    "offerTrade": [
+      "The Queen Dowager would like to buy toys for the King. He prefers the ones with tobacco in them.",
+      "The Queen Dowager proposes a trade in lace, lambs and shaving soap. The soap is for the gardener."
+    ],
+    "offerMarriage": [
+      "The Queen Dowager offers you a goddaughter. The King himself is far too young to marry, and so are his children."
+    ],
+    "swan": [
+      "The Queen Dowager sends you a slice of birthday cake. The number on it has been eaten."
+    ],
+    "returned": [
+      "The Queen Dowager has waited a whole year. The King has not aged a day.",
+      "A year has gone by, the Queen Dowager notes, as they do elsewhere. She asks again, and for more."
+    ]
+  },
+  "anselm": {
+    "tribute": [
+      "The Archduke feels strongly that you owe him {n} gold. He felt the opposite at breakfast, but there has been a meeting.",
+      "The Archduke asks for {n} gold. His treasurer was the last to speak to him.",
+      "The Archduke was against asking you for {n} gold. Then somebody put it rather well."
+    ],
+    "lowTolls": [
+      "The Archduke has been persuaded that your tolls are too high. Please lower them for two years, before he is persuaded that they are an insult.",
+      "A merchant has been to see the Archduke about your tolls. The Archduke has felt like a merchant ever since."
+    ],
+    "noFortress": [
+      "The Archduke is against your fortress. He was for it, but the general who was for it has gone home.",
+      "The Archduke asks you not to build a fortress, and adds that it would look splendid. Kindly act on the first half."
+    ],
+    "noGuarantee": [
+      "The Archduke hears that {rival} is not to be trusted. He has it from {rival}'s worst enemy, who seemed very sure.",
+      "The Archduke asks you to accept no protection from {rival}. He accepted some himself on Monday and sent it back on Tuesday."
+    ],
+    "closeRoad": [
+      "The Archduke wants the road to {rival} closed. A second envoy is on the way to ask how the traffic is doing.",
+      "The Archduke agrees that the road to {rival} should be closed. Nobody at court can say with whom he agrees."
+    ],
+    "passage": [
+      "The Archduke's army would like to march on {rival}, unless you see it differently. Please answer before he asks anyone else.",
+      "The Archduke requests passage to {rival}. His officers request that you be quick, while he still wants it."
+    ],
+    "loan": [
+      "The Archduke would like to borrow {n} gold. His banker advised against it and was asked to wait outside."
+    ],
+    "subsidy": [
+      "The Archduke sends {n} gold so that you keep away from {rival}. Should a man arrive to ask for it back, he is out of date.",
+      "Take these {n} gold and nothing from {rival}, says the Archduke. He says it very firmly, just as it was said to him."
+    ],
+    "offerGuarantee": [
+      "The Archduke guarantees your independence for {n} gold. He means it, and urges you to get it in writing.",
+      "For {n} gold the Archduke will stand by you. You may wish to stand by him as well, and keep talking."
+    ],
+    "offerTrade": [
+      "The Archduke is all for trade this week. His envoy suggests that you load the carts tonight.",
+      "The Archduke would like to buy your wool, or possibly to sell you his. The price is agreed."
+    ],
+    "offerMarriage": [
+      "The Archduke offers you his daughter. She has opinions of her own, which has caused a stir at court."
+    ],
+    "swan": [
+      "The Archduke sends you a weathercock. He says it reminds him of no one."
+    ],
+    "returned": [
+      "The Archduke had quite forgotten the matter. Someone has reminded him, at length.",
+      "While you were thinking it over, the Archduke was talked to. He now wants more, and is sorry to hear it."
+    ]
+  },
+  "sibylle": {
+    "tribute": [
+      "Under article nine of a treaty signed by your great-grandfather, you owe the Republic {n} gold. The Chancellor encloses article nine.",
+      "The Chancellor requests {n} gold. She has numbered the reasons and initialled each of them.",
+      "The Republic has audited its friendships. Yours is {n} gold short."
+    ],
+    "lowTolls": [
+      "The Chancellor would like low tolls for two years, in writing. She has brought the writing.",
+      "The Chancellor finds your toll table ambiguous in three places. She suggests lower figures, which are easier to read."
+    ],
+    "noFortress": [
+      "The Chancellor asks you to sign that you will build no fortress. Nothing is said about hers, and she draws your attention to that.",
+      "A fortress is a wall with an opinion, writes the Chancellor. Kindly sign here, here and on the back."
+    ],
+    "noGuarantee": [
+      "The Chancellor asks you to accept no guarantee from {rival}. She has read theirs, and it ends in a comma.",
+      "A guarantee from {rival} would conflict with clause four. The Chancellor will explain clause four once you have signed it."
+    ],
+    "closeRoad": [
+      "The Chancellor finds the road to {rival} mentioned in no agreement. She concludes that it isn't there.",
+      "The Chancellor asks you to close the road to {rival}. The form is attached, and so is the pen."
+    ],
+    "passage": [
+      "The Republic's army requests passage to {rival}. You will find that your grandfather agreed to this, in a footnote.",
+      "The Chancellor gives notice of a march on {rival} by way of your valley. Any damage has been dealt with in the annex."
+    ],
+    "loan": [
+      "The Republic wishes to borrow {n} gold at a rate to be determined. The Chancellor has determined it."
+    ],
+    "subsidy": [
+      "The Republic pays you {n} gold to accept nothing from {rival}. Please sign for the gold, and for the nothing.",
+      "Attached are {n} gold and an undertaking regarding {rival}. The Chancellor will know if you read only one of them."
+    ],
+    "offerGuarantee": [
+      "The Republic guarantees your independence for {n} gold. The Chancellor has never broken a treaty, and advises you to find that reassuring.",
+      "For {n} gold the Chancellor will sign a guarantee. She will then keep it, to the letter and no further."
+    ],
+    "offerTrade": [
+      "The Chancellor proposes a trade agreement of two hundred pages. The cheese is on page one hundred and twelve.",
+      "The Republic wishes to trade with you. Both parties are defined overleaf, one of them rather narrowly."
+    ],
+    "offerMarriage": [
+      "The Republic regrets that it has no princesses. The Chancellor offers you a notary of good family."
+    ],
+    "swan": [
+      "The Republic sends you a gift. A receipt is enclosed for your signature."
+    ],
+    "returned": [
+      "The Chancellor notes that you did not reply. She has noted it in triplicate, with interest.",
+      "Silence is not defined in the agreement. The Chancellor has therefore defined it."
+    ]
+  },
+  "sibylleTerse": {
+    "tribute": [
+      "{n} gold.",
+      "Owed: {n} gold."
+    ],
+    "lowTolls": [
+      "Tolls. Lower."
+    ],
+    "noFortress": [
+      "No fortress."
+    ],
+    "noGuarantee": [
+      "Nothing from {rival}."
+    ],
+    "closeRoad": [
+      "Road to {rival}: closed."
+    ],
+    "passage": [
+      "Passage to {rival}. Today."
+    ],
+    "loan": [
+      "Lend {n} gold."
+    ],
+    "returned": [
+      "Again. More."
+    ]
   }
 }

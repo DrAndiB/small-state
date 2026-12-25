@@ -10,6 +10,11 @@
   "florianHigh": "your good name leaves no pretext",
   "florianLow": "your bad name is a pretext",
   "florianPretext": "an old grievance as pretext",
+  "halvard": "it was in his calendar",
+  "isaura": "worried about the boy",
+  "anselm": "somebody spoke to him",
+  "sibylle": "nothing in writing between you",
+  "sibylleTreaty": "you have it in writing",
   "busy": "busy with its war",
   "road": "trade on your road",
   "warehouse": "goods in your warehouse",
@@ -34,6 +39,9 @@
   "forgeryFound": "your forged letter",
   "rebelsFound": "you paid its rebels",
   "rebels": "rebels in the hills",
+  "fair": "your fair",
+  "postFound": "you read its post",
+  "doctorate": "an honorary doctorate",
   "stalled": "you stalled",
   "giftRefused": "you refused its gift",
   "offerRefused": "you refused its offer",
@@ -68,5 +76,9 @@
   "cost.gather": "an agent",
   "cost.forge": "a forger",
   "cost.rebels": "rebels",
-  "cost.build": "building"
+  "cost.build": "building",
+  "cost.fair": "a fair",
+  "cost.post": "reading the post",
+  "cost.doctorate": "a gown and a dinner",
+  "cost.neutrality": "declaring neutrality"
 }

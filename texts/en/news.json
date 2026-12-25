@@ -26,6 +26,10 @@
     "{what} is dead, of a surfeit of eel. The heir is {eRuler}, who knows nothing about you and would like to keep it that way.",
     "{what} has died in the middle of a sentence. {eRuler} has inherited the throne and finished it."
   ],
+  "regent.fell": [
+    "The boy king of Corvane has turned out to be nineteen, with a moustache. The regency is over, and {eRuler} takes the throne with a new flag.",
+    "Someone in Corvane has counted the birthdays. Queen Dowager Isaura has left for the country, and {eRuler} has moved in, flag and all."
+  ],
   "inn.secret": [
     "A traveller at your inn talked in his sleep. You now know something about {e}.",
     "A courier from {e} left the inn in a hurry, and his bag less so."
@@ -46,6 +50,14 @@
     "King Florian has published 'On the Unhappy Condition of Certain Small Valleys'. It names no names and includes a map.",
     "King Florian's new pamphlet asks whether a people can be freed against its will. He finds that it can."
   ],
+  "tell.anselm": [
+    "Two envoys came from Archduke Anselm. The first swore eternal friendship, the second asked where the cavalry might sleep.",
+    "Archduke Anselm's ambassador assured you of peace and was then handed a note. He assured you of something else."
+  ],
+  "tell.isaura": [
+    "At dinner in Corvane someone asked when the King's birthday was. Queen Dowager Isaura spoke about herons for forty minutes.",
+    "Queen Dowager Isaura has forbidden candles on cakes. People have begun to count without them."
+  ],
   "quiet.court": [
     "Nothing has happened. The courts of Europe deny any involvement.",
     "A quiet winter. Three ambassadors complained about the soup, which counts as harmony."
@@ -57,6 +69,10 @@
   "invasion.announced": [
     "{e} has begun to assemble an army on your border, and calls it a picnic.",
     "{e} has ordered maps of your valley, in large numbers and on stout paper."
+  ],
+  "invasion.appointment": [
+    "King Halvard will invade next year, on the fourth of May at nine. He asks that the gate be open, to save time.",
+    "King Halvard has given notice of an invasion: next year, the eleventh of September, a quarter to ten. He would be obliged if you could confirm."
   ],
   "invasion.off": [
     "{e} has sent its army home again. It was an exercise, and always had been.",
@@ -83,24 +99,81 @@
   "guarantee.dropped": [
     "The guarantee from {e} has been returned with thanks. The thanks were not returned."
   ],
-  "road.reopened": ["The road to {e} is open again."],
-  "road.closed": ["The road to {e} is closed. The carts turn round with a certain emphasis."],
-  "did.gift": ["Your gift has arrived in {e}. It has been weighed and then admired."],
-  "did.guarantee": ["{e} guarantees your independence, this year and next."],
-  "did.marriage": ["The wedding with {e} went well. Both families counted the silver afterwards."],
-  "did.lend": ["The gold has left for {e}. Officially it is cheese."],
-  "did.gather": ["Your agent is back from {e} with a secret and a cold."],
-  "did.sell": ["{f} has bought what you know about {e}, and is drafting something sharp."],
-  "did.blackmail": ["{e} has understood your letter perfectly. It will be polite for a while, and will not forget."],
-  "did.forge": ["The letter has reached {f}. It is the rudest thing {e} never wrote."],
-  "did.rebels": ["In the hills of {e} there are suddenly a great many well-dressed bandits."],
-  "did.tolls": ["The new toll table is up at the bridge."],
-  "did.build": ["The builders have finished, and only slightly to one side."],
-  "found.loan": ["{e} has found out who is paying for the army of {f}."],
-  "found.spy": ["Your agent was recognised in {e}. He had signed the hotel register."],
-  "found.sale": ["{e} has learned who sold the secret. You kept the receipt, and so did they."],
-  "found.forgery": ["The forgery was discovered. {e} and {f} have compared handwriting, and found something in common."],
-  "found.rebels": ["The bandits in {e} were paid in your coins. You are on the front of them."],
-  "congress.signs": ["{eRuler} signs."],
-  "congress.declines": ["{eRuler} does not sign."]
+  "road.reopened": [
+    "The road to {e} is open again."
+  ],
+  "road.closed": [
+    "The road to {e} is closed. The carts turn round with a certain emphasis."
+  ],
+  "did.gift": [
+    "Your gift has arrived in {e}. It has been weighed and then admired."
+  ],
+  "did.guarantee": [
+    "{e} guarantees your independence, this year and next."
+  ],
+  "did.marriage": [
+    "The wedding with {e} went well. Both families counted the silver afterwards."
+  ],
+  "did.lend": [
+    "The gold has left for {e}. Officially it is cheese."
+  ],
+  "did.gather": [
+    "Your agent is back from {e} with a secret and a cold."
+  ],
+  "did.sell": [
+    "{f} has bought what you know about {e}, and is drafting something sharp."
+  ],
+  "did.blackmail": [
+    "{e} has understood your letter perfectly. It will be polite for a while, and will not forget."
+  ],
+  "did.forge": [
+    "The letter has reached {f}. It is the rudest thing {e} never wrote."
+  ],
+  "did.rebels": [
+    "In the hills of {e} there are suddenly a great many well-dressed bandits."
+  ],
+  "did.tolls": [
+    "The new toll table is up at the bridge."
+  ],
+  "did.build": [
+    "The builders have finished, and only slightly to one side."
+  ],
+  "did.fair": [
+    "The fair lasted three days and two duels. Every court has bought a cheese and feels represented.",
+    "The fair was a success. A dancing bear was offered a commission by two armies."
+  ],
+  "did.post": [
+    "The post has been read, resealed and delivered. One letter was slightly improved.",
+    "Your postmaster has read everything and is now the best informed man in Europe. He would like a rise."
+  ],
+  "did.doctorate": [
+    "{eRuler} is now a doctor of your university. The thesis was two pages long, and one of them was a portrait."
+  ],
+  "did.neutrality": [
+    "You have declared yourself neutral, to the sound of a small band. The courts are looking up the word."
+  ],
+  "found.loan": [
+    "{e} has found out who is paying for the army of {f}."
+  ],
+  "found.spy": [
+    "Your agent was recognised in {e}. He had signed the hotel register."
+  ],
+  "found.sale": [
+    "{e} has learned who sold the secret. You kept the receipt, and so did they."
+  ],
+  "found.forgery": [
+    "The forgery was discovered. {e} and {f} have compared handwriting, and found something in common."
+  ],
+  "found.rebels": [
+    "The bandits in {e} were paid in your coins. You are on the front of them."
+  ],
+  "found.post": [
+    "The seals on the post were found to be candle wax. All three courts now write about you in cipher."
+  ],
+  "congress.signs": [
+    "{eRuler} signs."
+  ],
+  "congress.declines": [
+    "{eRuler} does not sign."
+  ]
 }
