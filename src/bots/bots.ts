@@ -1,5 +1,5 @@
 // Computer players. They see the round only through `known`, which hides what a human would not see.
-import { ACTION, FORTRESS } from '../../config/balance.ts';
+import { FORTRESS } from '../../config/balance.ts';
 import {
   allLit, answerBlocked, atWar, blocked, clone, congressScore, EMPIRES, envoyBreaks, friendlyDebt, isOffer, lampsOf, legalActions, pairIx, step, viewOf,
 } from '../engine/index.ts';
@@ -97,7 +97,7 @@ const trick = (name: string, wishes: (s: State) => Action[]): Bot =>
   simple(`trick:${name}`, (s, i) => (isOffer(s.envoys[i]!.kind) ? ['accept'] : ['stall', 'accept', 'refuse']), (s) => act(s, wishes(s)));
 const others = (e: EmpireIx) => EMPIRES.filter((x) => x !== e);
 export const TRICKS: Bot[] = [
-  trick('guarantees', (s) => [...hungriest(s)].reverse().filter((e) => appetiteOf(s, e) < ACTION.guarantee.appetiteBelow).map((e) => ({ a: 'guarantee', e }))),
+  trick('guarantees', (s) => [...hungriest(s)].reverse().map((e) => ({ a: 'guarantee', e }))),
   trick('gifts', (s) => hungriest(s).map((e) => ({ a: 'gift', e }))),
   trick('forgery', (s) => [{ a: 'build', b: 'chancery' }, { a: 'forge', from: hungriest(s)[0]!, to: hungriest(s)[1]! }, { a: 'forge', from: hungriest(s)[0]!, to: hungriest(s)[2]! }]),
   trick('rebels', (s) => hungriest(s).map((e) => ({ a: 'rebels', e }))),

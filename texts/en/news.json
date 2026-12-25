@@ -87,7 +87,6 @@
   "road.closed": ["The road to {e} is closed. The carts turn round with a certain emphasis."],
   "did.gift": ["Your gift has arrived in {e}. It has been weighed and then admired."],
   "did.guarantee": ["{e} guarantees your independence, this year and next."],
-  "did.guaranteeRefused": ["{e} declines to guarantee anything, with a great deal of warmth."],
   "did.marriage": ["The wedding with {e} went well. Both families counted the silver afterwards."],
   "did.lend": ["The gold has left for {e}. Officially it is cheese."],
   "did.gather": ["Your agent is back from {e} with a secret and a cold."],

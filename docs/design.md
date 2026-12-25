@@ -23,7 +23,7 @@ So a war between two empires ties their hands, but also removes both as protecto
 ## One year
 
 1. **News.** Everything the empires do by themselves happens here: wars, recovery, appetite, tells.
-2. **Envoys.** Each court sends a demand or an offer: accept, refuse or stall. A stalled demand returns next year, larger, and can't be stalled again. A stalled offer lapses.
+2. **Envoys.** Each court sends a demand or an offer: accept, refuse or stall. A stalled demand returns next year, larger, and can't be stalled again. A stalled offer lapses. No court asks for the same thing two years running.
 3. **Your move.** Two actions.
 4. **Reckoning.** Income, promises, trust, then the invasion check. The screen lists what moved each court.
 
@@ -47,7 +47,7 @@ Low tolls (2 years), no fortress (4), no guarantee from a named rival (3). Break
 | Action | Effect |
 |---|---|
 | Send a gift | calms one court, reopens its road |
-| Ask for a guarantee | needs trust (40 to 55, by ruler), appetite below 55, fewer than two grievances; the others take offence |
+| Ask for a guarantee | needs trust (40 to 55, by ruler), a dark first lamp, fewer than two grievances; the others take offence. A court that would refuse can't be asked, and the reason is shown |
 | Arrange a marriage | calms a court for good; two relatives per round |
 | Lend money | strengthens a court; keeps the loser of a war in it; may be discovered during a war |
 | Gather a secret | a card, and the court's hidden agenda |

@@ -85,7 +85,7 @@ export const PROMISE = { max: 3, lowTolls: 2, noFortress: 4, noGuarantee: 3, bro
 
 export const ACTION = {
   gift:      { cost: 18, appetite: -11, spoils: 0.45, forgets: 0.25 }, // each remembered gift makes the next one worth less
-  guarantee: { cost: 10, years: 2, appetiteBelow: 55, others: 3 },
+  guarantee: { cost: 10, years: 2, grievances: 2, others: 3 }, // refused by a court that wants you, or holds this many grievances
   marriage:  { cost: 25, appetite: -14, others: 4, max: 2 },
   lend:      { cost: 20, debt: 24, strength: 12, appetite: -5, found: 0.25, foundAppetite: 9 },
   gather:    { cost: 6, hand: 3, found: 0.2, foundAppetite: 6, foundTrust: -3 },
@@ -113,6 +113,7 @@ export const ENVOY = {
   subsidyGold: 20, subsidyRefuse: 1,
   guaranteeCost: 8, tradeGold: 6, tradeRefuse: 3,
   swanGold: 12, swanRefuse: 5,
+  repeat: 0,                // how likely a court is to ask for the same thing two years running
 };
 
 export const SUCCESSION = { chance: 0.04, from: 4, appetite: 38 };

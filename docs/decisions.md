@@ -94,6 +94,17 @@ The log held two rounds on easy: annexed in year 4 of 8, and a protectorate afte
 | One road was closed from year 3 to year 12 | already explained since 0.1.2 |
 | Four blackmails and three times rebels in one round led to no signature, as with the computer players that live by intrigue | also helped by forgiving; watch it |
 
+**Changed after the second round log** (version 0.2.2)
+
+The log held a first win on normal, over 12 years, and a close one: without the gift in the last year it would have been a protectorate.
+
+| Found | Change |
+|---|---|
+| Ottoline's gift is her warning. It came seven years running, in most of them while she was too weak to invade, so it warned of nothing. | It comes only while she has the strength to march. In the logged round that leaves two years, the two in which all her lamps were lit. |
+| One court asked for passage against the same enemy four years in a row | No court asks for the same thing two years running. A stalled demand still returns. |
+| An action was spent on asking for a guarantee that was certain to be refused. The limit (appetite 55) stood only in small print and matched no lamp. | A court refuses once it wants you, which is the first lamp (60), has two grievances or does not trust you enough. It then can't be asked, and the list says why. |
+| 268 gold were left at the end. Two actions a year can't spend it. | Not changed: phase 3 gives gold something to do in the valley. |
+
 **Known weak points**
 
 - "Wants you" decides most rounds. The third lamp decides few.

@@ -39,8 +39,9 @@ function drawOne(s: State, e: EmpireIx): Envoy {
   const make = (kind: EnvoyKind, target?: EmpireIx, amount = 0): Envoy =>
     ({ from: e, kind, target, amount, returned: false, variant: variantFor(s, `${emp.ruler}.${kind}`) });
 
-  // Ottoline's tell: charm comes the year before the army
-  if (emp.ruler === 'ottoline' && emp.appetite >= 50 && !atWar(s, e) && chance(s, s.rules.tell)) return make('swan', undefined, ENVOY.swanGold);
+  // Ottoline's tell: charm comes the year before the army, so only when she has an army to send
+  const last = s.envoys.find((v) => v.from === e);
+  if (emp.ruler === 'ottoline' && emp.appetite >= 50 && emp.strength >= LAMP.free && !atWar(s, e) && chance(s, s.rules.tell)) return make('swan', undefined, ENVOY.swanGold);
 
   const foe = enemyOf(s, e);
   const rivals = others(e);
@@ -62,7 +63,8 @@ function drawOne(s: State, e: EmpireIx): Envoy {
     ['offerTrade', !emp.road ? 4 : 1],
     ['offerMarriage', friendly && !emp.married && s.empires.filter((x) => x.married).length < ACTION.marriage.max ? 1 : 0],
   ];
-  const kind = weighted(s, w);
+  // nobody travels a week to repeat last year's sentence (a stalled demand does come back, see drawEnvoys)
+  const kind = weighted(s, w.map(([k, n]) => [k, last?.kind === k ? n * ENVOY.repeat : n]));
   switch (kind) {
     case 'tribute': return make(kind, undefined, between(s, ENVOY.tribute[0]!, ENVOY.tribute[1]!) + Math.floor(s.year / 3) * 2);
     case 'noGuarantee': case 'subsidy': return make(kind, pick(s, rivals), kind === 'subsidy' ? ENVOY.subsidyGold : 0);

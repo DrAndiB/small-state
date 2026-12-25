@@ -1,10 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ACTION, CONGRESS, DIFFICULTY, DRIFT, FORTRESS, PROMISE, SPECIAL, TRUST } from '../config/balance.ts';
+import { ACTION, CONGRESS, DIFFICULTY, DRIFT, FORTRESS, LAMP, PROMISE, SPECIAL, TRUST } from '../config/balance.ts';
 import { BOTS } from '../src/bots/bots.ts';
 import { worldMove } from '../src/engine/world.ts';
 import {
-  allActions, allLit, apply, atWar, clone, congressPoints, congressScore, credible, EMPIRES, guaranteeFlaw, isLegal, lampsOf, newRound, previewOf, step, viewOf, yearlyDrift,
+  allActions, allLit, apply, atWar, blocked, clone, congressPoints, congressScore, credible, EMPIRES, guaranteeFlaw, isLegal, lampsOf, newRound, previewOf, step, viewOf, yearlyDrift,
 } from '../src/engine/index.ts';
 import type { Choice, Difficulty, RulerId, State } from '../src/engine/index.ts';
 
@@ -168,6 +168,28 @@ describe('rulers', () => {
     const s0 = round(CAST, 'easy'); s0.phase = 'reckoning'; s0.empires[0]!.appetite = 55;
     const s = apply(s0, { t: 'next' });
     expect(s.envoys[0]!.kind).toBe('swan'); expect(viewOf(s)[0]!.tell).toBe(true);
+    s0.empires[0]!.strength = 20; // no army to send: the gift would warn of nothing
+    expect(apply(s0, { t: 'next' }).envoys[0]!.kind).not.toBe('swan');
+  });
+  it('no court asks for the same thing two years running, unless it was stalled', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      let s = newRound(seed, { ...DIFFICULTY.normal, years: 12 });
+      while (s.phase !== 'over') {
+        const before = s.envoys;
+        s = apply(s, s.phase === 'envoys' ? { t: 'envoy', i: s.envoys.findIndex((v) => !v.answer), answer: 'refuse' } : s.phase === 'move' ? { t: 'pass' } : { t: 'next' });
+        if (s.phase === 'news') for (const v of s.envoys) if (v.kind !== 'swan') expect(before.some((b) => b.from === v.from && b.kind === v.kind)).toBe(false);
+      }
+    }
+  });
+  it('a guarantee is only on offer when the court would give it, and says why not', () => {
+    const s = atMove(); s.trust = 60; s.gold = 100;
+    const ask = { a: 'guarantee', e: 1 } as const;
+    s.empires[1]!.appetite = LAMP.wants - 1; s.empires[1]!.grievance = 0;
+    expect(blocked(s, ask)).toBe(null);
+    expect(apply(s, { t: 'act', action: ask }).empires[1]!.guaranteeUntil).toBe(s.year + 1);
+    s.empires[1]!.appetite = LAMP.wants; expect(blocked(s, ask)).toBe('wants');
+    s.empires[1]!.appetite = 30; s.empires[1]!.grievance = 2; expect(blocked(s, ask)).toBe('offended');
+    s.empires[1]!.grievance = 0; s.trust = 35; expect(blocked(s, ask)).toBe('distrust');
   });
   it('Casimir stays below the lamp while his debt is moderate, and jumps above the limit', () => {
     const s = atMove(); s.empires[1]!.debt = SPECIAL.casimirLimit; s.empires[1]!.appetite = 48;

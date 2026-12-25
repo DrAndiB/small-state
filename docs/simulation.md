@@ -8,27 +8,27 @@ Independent / protectorate / annexed
 
 | Player | easy | normal | hard |
 | --- | --- | --- | --- |
-| random | **4.8%** / 19% / 76% | **0.2%** / 2.0% / 98% | **0.1%** / 0.3% / 100% |
-| cautious | **65%** / 19% / 16% | **13%** / 11% / 77% | **12%** / 3.1% / 85% |
-| greedy | **0.0%** / 4.4% / 96% | **0.0%** / 0.2% / 100% | **0.0%** / 0.0% / 100% |
-| liar | **25%** / 48% / 27% | **1.2%** / 11% / 88% | **0.6%** / 2.7% / 97% |
-| skilled | **100%** / 0.4% / 0.0% | **82%** / 11% / 7.0% | **41%** / 9.0% / 50% |
-| trick:guarantees | **5.6%** / 13% / 81% | **0.3%** / 1.9% / 98% | **0.8%** / 1.3% / 98% |
-| trick:gifts | **64%** / 9.1% / 27% | **9.0%** / 4.2% / 87% | **7.9%** / 1.3% / 91% |
-| trick:forgery | **12%** / 27% / 61% | **0.4%** / 2.5% / 97% | **0.1%** / 0.8% / 99% |
-| trick:rebels | **11%** / 31% / 59% | **0.2%** / 2.8% / 97% | **0.4%** / 1.0% / 99% |
-| trick:walls | **42%** / 53% / 5.0% | **8.2%** / 32% / 60% | **6.3%** / 13% / 81% |
-| trick:blackmail | **16%** / 68% / 16% | **0.3%** / 11% / 89% | **0.4%** / 4.2% / 95% |
-| trick:loans | **49%** / 4.9% / 46% | **8.1%** / 1.3% / 91% | **6.1%** / 0.8% / 93% |
+| random | **5.1%** / 18% / 77% | **0.0%** / 1.9% / 98% | **0.0%** / 0.4% / 100% |
+| cautious | **69%** / 17% / 14% | **16%** / 7.8% / 76% | **13%** / 4.3% / 83% |
+| greedy | **0.0%** / 4.5% / 96% | **0.0%** / 0.3% / 100% | **0.0%** / 0.0% / 100% |
+| liar | **29%** / 45% / 26% | **1.0%** / 9.1% / 90% | **0.6%** / 2.9% / 97% |
+| skilled | **100%** / 0.1% / 0.0% | **83%** / 10% / 6.7% | **46%** / 11% / 43% |
+| trick:guarantees | **3.7%** / 12% / 84% | **0.2%** / 1.1% / 99% | **0.0%** / 0.6% / 99% |
+| trick:gifts | **66%** / 8.9% / 25% | **9.0%** / 6.8% / 84% | **7.0%** / 2.0% / 91% |
+| trick:forgery | **10%** / 26% / 63% | **0.3%** / 3.0% / 97% | **0.3%** / 1.2% / 99% |
+| trick:rebels | **8.7%** / 30% / 62% | **0.0%** / 2.3% / 98% | **0.1%** / 0.6% / 99% |
+| trick:walls | **45%** / 48% / 7.1% | **8.8%** / 30% / 61% | **7.1%** / 13% / 80% |
+| trick:blackmail | **16%** / 67% / 17% | **0.2%** / 8.5% / 91% | **0.0%** / 3.8% / 96% |
+| trick:loans | **49%** / 3.2% / 48% | **8.5%** / 2.3% / 89% | **6.5%** / 0.5% / 93% |
 
 ## What ended the rounds: easy
 
 | Annexed by | Share | per round it was in |
 | --- | --- | --- |
-| ottoline | 29% | 17% |
-| casimir | 26% | 15% |
-| radomir | 25% | 14% |
-| florian | 19% | 11% |
+| ottoline | 28% | 16% |
+| casimir | 27% | 16% |
+| radomir | 26% | 15% |
+| florian | 20% | 11% |
 
 | Lamp that lit last | Share |
 | --- | --- |
@@ -36,93 +36,93 @@ Independent / protectorate / annexed
 
 ### Skilled player: easy
 
-Average year of annexation: 0.0. Wars per round: 2.5. Sieges survived: 0. Same pair of actions as the year before: 4.7%. Actions left unused: 16%. Secretly paid the losing side of a war: in 71% of rounds.
+Average year of annexation: 0.0. Wars per round: 2.5. Sieges survived: 0. Same pair of actions as the year before: 4.8%. Actions left unused: 17%. Secretly paid the losing side of a war: in 72% of rounds.
 
 | Action | Share of actions | Used in rounds | Wins when used | Wins when not |
 | --- | --- | --- | --- | --- |
-| gift | 28% | 100% | 100% | 100% |
-| guarantee | 1.7% | 28% | 99% | 100% |
-| marriage | 2.7% | 48% | 99% | 100% |
-| lend | 15% | 96% | 100% | 97% |
-| gather | 9.7% | 97% | 100% | 100% |
+| gift | 29% | 100% | 100% | - |
+| guarantee | 0.4% | 7.0% | 100% | 100% |
+| marriage | 2.8% | 48% | 100% | 100% |
+| lend | 15% | 97% | 100% | 100% |
+| gather | 9.5% | 95% | 100% | 100% |
 | sell | 13% | 96% | 100% | 100% |
-| blackmail | 2.3% | 34% | 99% | 100% |
-| forge | 2.9% | 44% | 99% | 100% |
-| rebels | 1.4% | 24% | 99% | 100% |
-| tolls | 4.2% | 67% | 100% | 99% |
-| build | 19% | 100% | 100% | - |
+| blackmail | 1.7% | 26% | 100% | 100% |
+| forge | 3.0% | 46% | 100% | 100% |
+| rebels | 1.4% | 24% | 100% | 100% |
+| tolls | 4.4% | 68% | 100% | 100% |
+| build | 20% | 100% | 100% | - |
 
 | Building | Built in rounds | Wins with | Wins without |
 | --- | --- | --- | --- |
-| toll | 24% | 100% | 100% |
-| warehouse | 85% | 100% | 98% |
-| inn | 96% | 100% | 100% |
-| chancery | 86% | 100% | 99% |
-| opera | 72% | 100% | 99% |
-| fortress | 17% | 99% | 100% |
+| toll | 27% | 100% | 100% |
+| warehouse | 85% | 100% | 100% |
+| inn | 95% | 100% | 100% |
+| chancery | 89% | 100% | 100% |
+| opera | 74% | 100% | 100% |
+| fortress | 13% | 100% | 100% |
 
 | Ruler not in the round | Wins |
 | --- | --- |
 | ottoline | 100% (all rounds 100%) |
 | casimir | 100% (all rounds 100%) |
-| radomir | 99% (all rounds 100%) |
+| radomir | 100% (all rounds 100%) |
 | florian | 100% (all rounds 100%) |
 
-Answers to envoys: refuse 36%, accept 44%, stall 21%.
+Answers to envoys: stall 20%, accept 44%, refuse 36%.
 
 ## What ended the rounds: normal
 
 | Annexed by | Share | per round it was in |
 | --- | --- | --- |
-| ottoline | 32% | 35% |
-| casimir | 26% | 29% |
-| radomir | 24% | 26% |
-| florian | 18% | 20% |
+| ottoline | 32% | 36% |
+| casimir | 25% | 27% |
+| radomir | 25% | 27% |
+| florian | 19% | 20% |
 
 | Lamp that lit last | Share |
 | --- | --- |
-| Wants you | 37% |
-| all three were already lit | 35% |
-| Free hands | 13% |
-| Wants you + Free hands | 5.4% |
-| Nobody would stop it | 5.0% |
-| Wants you + Nobody would stop it | 4.1% |
+| Wants you | 36% |
+| all three were already lit | 34% |
+| Free hands | 14% |
+| Nobody would stop it | 5.6% |
+| Wants you + Free hands | 5.6% |
+| Wants you + Nobody would stop it | 4.2% |
+| Wants you + Free hands + Nobody would stop it | 0.4% |
 | Free hands + Nobody would stop it | 0.3% |
-| Wants you + Free hands + Nobody would stop it | 0.2% |
 
 ### Skilled player: normal
 
-Average year of annexation: 6.8. Wars per round: 2.6. Sieges survived: 48. Same pair of actions as the year before: 2.7%. Actions left unused: 16%. Secretly paid the losing side of a war: in 58% of rounds.
+Average year of annexation: 7.8. Wars per round: 2.6. Sieges survived: 58. Same pair of actions as the year before: 3.0%. Actions left unused: 18%. Secretly paid the losing side of a war: in 58% of rounds.
 
 | Action | Share of actions | Used in rounds | Wins when used | Wins when not |
 | --- | --- | --- | --- | --- |
-| gift | 25% | 99% | 83% | 18% |
-| guarantee | 5.6% | 59% | 79% | 86% |
-| marriage | 4.7% | 72% | 85% | 75% |
-| lend | 14% | 92% | 84% | 55% |
-| gather | 14% | 96% | 83% | 53% |
-| sell | 9.5% | 86% | 84% | 68% |
-| blackmail | 6.6% | 69% | 82% | 83% |
-| forge | 3.5% | 50% | 76% | 88% |
-| rebels | 2.1% | 31% | 74% | 86% |
-| tolls | 5.1% | 69% | 82% | 82% |
-| build | 11% | 91% | 84% | 61% |
+| gift | 25% | 99% | 84% | 50% |
+| guarantee | 3.1% | 37% | 82% | 83% |
+| marriage | 4.6% | 72% | 85% | 79% |
+| lend | 14% | 93% | 85% | 54% |
+| gather | 14% | 96% | 84% | 68% |
+| sell | 10% | 88% | 85% | 70% |
+| blackmail | 6.8% | 71% | 83% | 84% |
+| forge | 3.7% | 51% | 79% | 88% |
+| rebels | 2.2% | 32% | 76% | 86% |
+| tolls | 5.3% | 70% | 82% | 85% |
+| build | 12% | 91% | 85% | 69% |
 
 | Building | Built in rounds | Wins with | Wins without |
 | --- | --- | --- | --- |
-| toll | 7.0% | 93% | 81% |
-| warehouse | 46% | 92% | 74% |
-| inn | 56% | 86% | 77% |
-| chancery | 44% | 86% | 79% |
-| opera | 44% | 95% | 72% |
-| fortress | 12% | 74% | 83% |
+| toll | 6.0% | 92% | 83% |
+| warehouse | 46% | 94% | 74% |
+| inn | 59% | 85% | 80% |
+| chancery | 44% | 88% | 79% |
+| opera | 45% | 94% | 74% |
+| fortress | 15% | 79% | 84% |
 
 | Ruler not in the round | Wins |
 | --- | --- |
-| ottoline | 88% (all rounds 82%) |
-| casimir | 80% (all rounds 82%) |
-| radomir | 80% (all rounds 82%) |
-| florian | 80% (all rounds 82%) |
+| ottoline | 91% (all rounds 83%) |
+| casimir | 79% (all rounds 83%) |
+| radomir | 82% (all rounds 83%) |
+| florian | 79% (all rounds 83%) |
 
 Answers to envoys: accept 51%, refuse 29%, stall 20%.
 
@@ -130,54 +130,54 @@ Answers to envoys: accept 51%, refuse 29%, stall 20%.
 
 | Annexed by | Share | per round it was in |
 | --- | --- | --- |
-| ottoline | 33% | 40% |
+| ottoline | 32% | 39% |
 | casimir | 26% | 31% |
-| radomir | 22% | 27% |
-| florian | 19% | 22% |
+| radomir | 23% | 28% |
+| florian | 19% | 23% |
 
 | Lamp that lit last | Share |
 | --- | --- |
-| Wants you | 60% |
+| Wants you | 59% |
 | Free hands | 15% |
-| Nobody would stop it | 8.3% |
-| Wants you + Free hands | 7.6% |
-| Wants you + Nobody would stop it | 5.9% |
-| all three were already lit | 1.7% |
+| Nobody would stop it | 9.5% |
+| Wants you + Free hands | 8.0% |
+| Wants you + Nobody would stop it | 6.0% |
+| all three were already lit | 1.5% |
 | Free hands + Nobody would stop it | 0.8% |
 | Wants you + Free hands + Nobody would stop it | 0.7% |
 
 ### Skilled player: hard
 
-Average year of annexation: 8.6. Wars per round: 2.5. Sieges survived: 85. Same pair of actions as the year before: 4.9%. Actions left unused: 23%. Secretly paid the losing side of a war: in 53% of rounds.
+Average year of annexation: 8.8. Wars per round: 2.6. Sieges survived: 82. Same pair of actions as the year before: 4.8%. Actions left unused: 24%. Secretly paid the losing side of a war: in 59% of rounds.
 
 | Action | Share of actions | Used in rounds | Wins when used | Wins when not |
 | --- | --- | --- | --- | --- |
-| gift | 16% | 90% | 44% | 11% |
-| guarantee | 7.6% | 62% | 41% | 41% |
-| marriage | 3.1% | 44% | 47% | 37% |
-| lend | 17% | 89% | 46% | 4.5% |
-| gather | 15% | 91% | 44% | 14% |
-| sell | 5.9% | 60% | 49% | 29% |
-| blackmail | 9.0% | 73% | 40% | 44% |
-| forge | 3.7% | 47% | 34% | 47% |
-| rebels | 8.1% | 56% | 38% | 45% |
-| tolls | 8.5% | 79% | 38% | 53% |
-| build | 6.2% | 65% | 49% | 27% |
+| gift | 16% | 93% | 49% | 9.3% |
+| guarantee | 4.5% | 46% | 45% | 47% |
+| marriage | 3.3% | 48% | 47% | 45% |
+| lend | 18% | 90% | 50% | 11% |
+| gather | 16% | 93% | 48% | 17% |
+| sell | 6.0% | 59% | 53% | 35% |
+| blackmail | 9.5% | 75% | 45% | 49% |
+| forge | 3.7% | 45% | 38% | 52% |
+| rebels | 8.7% | 62% | 41% | 53% |
+| tolls | 7.7% | 76% | 46% | 46% |
+| build | 6.5% | 67% | 53% | 31% |
 
 | Building | Built in rounds | Wins with | Wins without |
 | --- | --- | --- | --- |
-| toll | 1.0% | 60% | 41% |
-| warehouse | 28% | 62% | 33% |
-| inn | 20% | 44% | 40% |
-| chancery | 22% | 49% | 39% |
-| opera | 18% | 66% | 36% |
-| fortress | 8.7% | 41% | 41% |
+| toll | 1.6% | 38% | 46% |
+| warehouse | 28% | 68% | 37% |
+| inn | 24% | 49% | 45% |
+| chancery | 22% | 54% | 44% |
+| opera | 20% | 67% | 41% |
+| fortress | 8.5% | 48% | 46% |
 
 | Ruler not in the round | Wins |
 | --- | --- |
-| ottoline | 64% (all rounds 41%) |
-| casimir | 30% (all rounds 41%) |
-| radomir | 40% (all rounds 41%) |
-| florian | 31% (all rounds 41%) |
+| ottoline | 69% (all rounds 46%) |
+| casimir | 36% (all rounds 46%) |
+| radomir | 43% (all rounds 46%) |
+| florian | 34% (all rounds 46%) |
 
-Answers to envoys: refuse 23%, accept 57%, stall 20%.
+Answers to envoys: refuse 23%, accept 58%, stall 19%.

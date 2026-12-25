@@ -25,9 +25,6 @@ function Effects({ s, c }: { s: State; c: Choice }) {
   const put = (d: number, label: string, goodWhenUp: boolean): void => {
     if (d) chips.push({ text: `${exact ? signed(d) : arrow(d)} ${label}`, tone: d > 0 === goodWhenUp ? 'good' : 'bad' });
   };
-  if (c.t === 'act' && c.action.a === 'guarantee' && exact && s.empires[c.action.e]!.guaranteeUntil === 0 && !p.empires.some((e) => e.changed.length || e.appetite)) {
-    chips.push({ text: t('effect.refused'), tone: 'bad' });
-  }
   for (const e of EMPIRES) {
     put(p.empires[e]!.appetite, `${landOf(s, e)}: ${t('effect.appetite')}`, false);
     if (p.empires[e]!.strength) chips.push({ text: `${exact ? signed(p.empires[e]!.strength) : arrow(p.empires[e]!.strength)} ${landOf(s, e)}: ${t('effect.strength')}`, tone: 'plain' });
@@ -142,11 +139,13 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
     <section class="panel move" data-panel="move">
       <header><b>{t('phase.move')}</b>{left}</header>
       <nav class="tabs">{Object.keys(TABS).map((k) => <button key={k} class={tab === k ? 'chosen' : ''} data-tab={k} onClick={() => setTab(k)}>{t(`tab.${k}`)}</button>)}</nav>
-      <div class="list">
+      <div class="list" key={tab}>
         {TABS[tab]!.map((k) => {
           const options = of(k);
           const reasons = options.map((a) => blocked(s, a));
-          const none = options.length === 0 ? 'secret' : reasons.every(Boolean) ? reasons[0]! : null;
+          // one reason for all is said here; if the courts have different ones, the list opens and shows each
+          const same = reasons.every((r) => r === reasons[0]) && !['wants', 'offended', 'distrust'].includes(reasons[0]!);
+          const none = options.length === 0 ? 'secret' : same ? reasons[0]! : null;
           const cost = k === 'build' || !options[0] ? 0 : costOf(options[0]);
           return (
             <button key={k} class={`item ${cost > 0 ? 'priced' : ''}`} disabled={!!none} data-action={k} onClick={() => setKind(k)}>
@@ -164,7 +163,7 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
   return (
     <section class="panel move" data-panel="target">
       <header><b>{t(`action.${kind}`)}</b>{left}</header>
-      <div class="list">
+      <div class="list" key={kind}>
         {of(kind).map((a) => {
           const no = blocked(s, a);
           const on = pick !== null && JSON.stringify(pick) === JSON.stringify(a);
@@ -173,8 +172,8 @@ export function MovePanel({ s, go }: { s: State; go: Go }) {
             <button key={JSON.stringify(a)} class={`item ${on ? 'chosen' : ''} ${cost > 0 ? 'priced' : ''}`} disabled={!!no} data-option={JSON.stringify(a)} onClick={() => setPick(a)}>
               <Face s={s} a={a} /><div class="text"><b>{label(s, a)}</b>
               {a.a === 'build' && <small>{t(`building.${a.b}.text`)}</small>}
-              {a.a === 'guarantee' && !no && <small>{t('effect.trust')} {RULER[s.empires[a.e]!.ruler].guaranteeTrust}</small>}
               {no && <small>{t(`block.${no}`)}</small>}
+              {a.a === 'guarantee' && (!no || no === 'distrust') && <small>{t('guarantee.from', { n: RULER[s.empires[a.e]!.ruler].guaranteeTrust })}</small>}
               {on && <>
                 <Effects s={s} c={{ t: 'act', action: a }} />
                 {a.a === 'build' && a.b === 'fortress' && <Breaks s={s} list={brokenBy(s, { kind: 'noFortress' })} />}

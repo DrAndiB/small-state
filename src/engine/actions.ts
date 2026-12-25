@@ -20,6 +20,14 @@ export function costOf(a: Action): number {
   }
 }
 
+/** Why a court would not vouch for you, or null. All of it is on the player's screen, so nobody has to waste a move to find out. */
+export function guaranteeRefusal(s: State, e: EmpireIx): string | null {
+  const emp = s.empires[e]!;
+  if (emp.appetite >= LAMP.wants) return 'wants';
+  if (emp.grievance >= ACTION.guarantee.grievances) return 'offended';
+  return s.trust < RULER[emp.ruler].guaranteeTrust ? 'distrust' : null;
+}
+
 /** Why an action is impossible right now, or null. Only uses what the player can see. */
 export function blocked(s: State, a: Action): string | null {
   if (s.gold < costOf(a)) return 'gold';
@@ -28,7 +36,7 @@ export function blocked(s: State, a: Action): string | null {
       if (s.trust < LAMP.trust) return 'trust';
       if (atWar(s, a.e)) return 'war';
       if (s.empires[a.e]!.guaranteeUntil > s.year) return 'already';
-      return null;
+      return guaranteeRefusal(s, a.e);
     case 'marriage':
       if (s.empires[a.e]!.married) return 'already';
       if (s.empires.filter((e) => e.married).length >= ACTION.marriage.max) return 'relatives';
@@ -105,13 +113,7 @@ export function perform(s: State, a: Action): void {
       note(s, 'did.gift', { e: a.e });
       break;
     }
-    case 'guarantee': {
-      const emp = s.empires[a.e]!;
-      const yes = s.trust >= RULER[emp.ruler].guaranteeTrust && emp.appetite < ACTION.guarantee.appetiteBelow && emp.grievance < 2;
-      if (yes) { grantGuarantee(s, a.e, ACTION.guarantee.others); note(s, 'did.guarantee', { e: a.e }); }
-      else { gold(s, ACTION.guarantee.cost, 'refund'); note(s, 'did.guaranteeRefused', { e: a.e }); }
-      break;
-    }
+    case 'guarantee': grantGuarantee(s, a.e, ACTION.guarantee.others); note(s, 'did.guarantee', { e: a.e }); break;
     case 'marriage': marry(s, a.e, 'marriage'); note(s, 'did.marriage', { e: a.e }); break;
     case 'lend': lendTo(s, a.e, 'loan'); note(s, 'did.lend', { e: a.e }); break;
     case 'gather': {
