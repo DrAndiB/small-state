@@ -89,7 +89,7 @@ class Piece(Band):
         for name, (a, n, lev) in (cues or {s.name: (0, s.bars, s.target)}).items():
             i = max(0, round(a * bar)); j = min(len(x), round((a + n) * bar) + pre + int((1.6 if cues else TAIL) * SR)); y = x[i:j].copy()
             k = int(.7 * SR); y[-k:] *= np.linspace(1, 0, k)[:, None] ** 2; y[:200] *= np.linspace(0, 1, 200)[:, None]
-            y = limit(y, 12); y *= db(lev - lufs(y)); y *= min(1, .84 / np.abs(y).max()); w = os.path.join(s.out, name + '.wav'); sf.write(w, y, SR, subtype='PCM_16')
+            y = limit(y, 15); y *= db(lev - lufs(y)); y *= min(1, .84 / np.abs(y).max()); w = os.path.join(s.out, name + '.wav'); sf.write(w, y, SR, subtype='PCM_16')
             o = os.path.join(OUT, name + '.ogg'); subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-c:a', 'libopus', '-b:a', f'{kbps}k', '-ar', '48000', o], check=True); size += os.path.getsize(o)
             part = [y[round(b * bar):round((b + 4) * bar)] for b in range(0, n, 4)]; part = [q for q in part if len(q) > SR // 2]
             print(f'  {name}: {len(y) / SR:.1f} s, {lufs(y):.1f} LUFS, peak {20 * np.log10(np.abs(y).max()):.1f} | every 4 bars {" ".join(f"{lufs(q):.0f}" for q in part)} | on a phone {" ".join(f"{rms(phone(q)):.0f}" for q in part)}')

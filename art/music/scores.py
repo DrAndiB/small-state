@@ -110,7 +110,7 @@ def lanterns():
     p.tune(ob, 8, ["F5:4", "F5:2 C5:2", "D5:4", "C#5:2 G5:2", "F5:4", "D5:2 G5:2", "C#5:2 G5:1 E5:1", "F5:2 r:2"], 78)
     p.tune(hn, 16, ["F4:3 D4:1", "C4:4", "D4:3 Bb3:1", "A3:4", "F4:3 D4:1", "Eb4:4", "E4:4", "C#4:3 r:1"], 74)
     p.tune(fl, 16, ["r:1 D6:.5' r:1.5 D6:.5' r:.5", "r:1 C6:.5' r:1.5 A5:.5' r:.5", "r:1 Bb5:.5' r:1.5 G5:.5' r:.5", "r:1 A5:.5' r:1.5 F5:.5' r:.5", "r:1 D6:.5' r:1.5 F6:.5' r:.5", "r:1 G5:.5' r:1.5 Bb5:.5' r:.5", "r:1 C#6:.5' r:1.5 E6:.5' r:.5", "G6:.5' E6:.5' C#6:.5' A5:.5' G5:.5' E5:.5' C#5:1'"], 72)
-    p.tune(bn, 16, ["Bb2:4", "A2:4", "G2:4", "D3:4", "Bb2:4", "G2:4", "A2:4", "A2:3 r:1"], 70); p.tune(bn, 24, ["A3:1.5 G#3:.5 A3:1 F3:1", "G3:1.5 F3:.5 E3:1 D3:1", "F3:1 D3:1 E3:1 C#3:1", "D3:1' r:3"], 78)
+    p.tune(bn, 16, ["Bb2:4", "A2:4", "G2:4", "D3:4", "Bb2:4", "G2:4", "A2:4", "A2:3 r:1"], 70); p.tune(bn, 24, ["A3:1.5 G#3:.5 A3:1 F3:1", "G3:1.5 F3:.5 E3:1 D3:1", "F3:1 D3:1 E3:1 C#3:1", "D3:1' r:3"], 78); bn.ride.append((24, 28, 2))
     a = p.voice('F3', 'D4', 'A3'); b = p.voice('D4', 'B4', 'F4', (a,)); eighths = (0, .5, 1, 1.5, 2, 2.5, 3, 3.5)
     p.tap(va, a, R(8, 15), eighths, .5, 78, True); p.tap(vn2, b, R(8, 15), eighths, .5, 78, True); p.hold(va, a, R(15, 24), 62); p.hold(vn2, b, R(15, 24), 60)
     for t, d, sym in p.chords:                                                # the clock: tick high, tock low
@@ -132,7 +132,7 @@ def march():
     low = ["F4:1' Bb4:.75 C5:.25 D5:1' Bb4:1'", "C5:.75 Bb4:.25 A4:1' F4:2", "F4:1' Bb4:.75 C5:.25 D5:1' F5:1'", "Eb5:.75 C5:.25 A4:1 Bb4:2"]
     pc, tp = p.part('picc', 'muse:picc', -25, send=.45, pan=-.6, width=.4), p.part('tpt', 'muse:tpt', -25.5, send=.5, pan=.6, width=.4)
     vn1, vn2, va = p.part('vn1', 'muse:vn1', -23.5, send=.25, pan=-.2, width=.6), p.part('vn2', 'muse:vn2', -27, send=.25, width=.6), p.part('va', 'muse:va', -27, send=.2, pan=.2, width=.6)
-    pzc, cb, sd, bn = p.part('pzc', 'muse:vc:pizz.', -25, send=.2, pan=.2, width=.6), p.part('cb', 'muse:cb:pizz.', -27, send=.15, pan=.1, width=.5), p.part('sd', 'muse:sd', -30, send=.5, pan=-.3, width=.4), p.part('bn', 'muse:bn', -25, send=.25, pan=.1, width=.5)
+    pzc, cb, sd, bn = p.part('pzc', 'muse:vc:pizz.', -25, send=.2, pan=.2, width=.6), p.part('cb', 'muse:cb:pizz.', -27, send=.15, pan=.1, width=.5), p.part('sd', 'muse:sd', -26, send=.5, pan=-.3, width=.4), p.part('bn', 'muse:bn', -25, send=.25, pan=.1, width=.5)
     p.tune(pc, 0, T, 84); p.tune(tp, 4, ["A4:1' D5:.75 E5:.25 F#5:1' D5:1'", "E5:.75 D5:.25 C#5:1' A4:2", "A4:1' D5:.75 E5:.25 F#5:1' A5:1'", "G5:.75 E5:.25 C#5:1 D5:2"], 80)
     p.tune(vn1, 8, ["D5:3 Eb5:1", "Eb5:2 C5:2", "C5:1 A4:1 F#4:1 A4:1", "Bb4:3 r:1", "G5:3 F5:1", "Eb5:2 G5:2", "Bb4:2 A4:2", "G4:3 r:1"], 88); p.tune(pc, 11, ["r:2 D6:.5' D6:.5' G6:1'"], 66); p.tune(tp, 15, ["r:2 D5:.5' D5:.5' G4:1'"], 66)
     p.tune(pc, 16, T + T, 94); p.tune(tp, 18, low + low[:2], 88); p.tune(pc, 24, T, 72); p.tune(tp, 26, ["Bb4:1' D5:1' F5:2", "Eb5:1 C5:1 D5:2", "r:1 F4:.75 F4:.25 Bb4:1' r:1"], 66)
@@ -168,13 +168,13 @@ def signals():
     hp, pz = p.part('hpd', HPD, -22, send=.2, pan=-.1, width=.6), p.part('pz', 'muse:vc:pizz.', -23, send=.2, pan=.2, width=.6)
     # independent: everybody, and the bassoon has the last word
     p.tune(tp, 0, ["D5:.75 D5:.25 D5:1 F#5:1 A5:1", "B5:1.5 A5:.5 G5:1 E5:1", "D5:.5' D5:.5' A5:1 F#5:1 A5:1", "D5:2 r:2"], 104); p.tune(vn1, 0, ["r:2 A5:.5 B5:.5 C#6:.5 D6:.5", "D6:1.5 C#6:.5 B5:1 C#6:1", "D6:.5 C#6:.5 B5:.5 A5:.5 F#5:.5 G5:.5 A5:.5 C#6:.5", "D6:2 r:2"], 104); p.tune(vn2, 0, ["F#4:2 A4:2", "D5:2 E5:1 G4:1", "F#4:2 D5:1 A4:1", "F#5:2 r:2"], 96)
-    p.tune(hn, 0, ["D4+A4:.75 D4+A4:.25 D4+A4:1 D4+A4:2", "D4+B4:2 E4+A4:2", "D4+A4:4", "D4+A4:2 r:2"], 100); p.tune(vc, 0, ["D3:2 D3:1 F#3:1", "G3:2 A3:1 A2:1", "D3:1 F#3:1 A3:1 A2:1", "D3:2 r:2"], 100); p.tune(ti, 0, ["D3:.75' D3:.25' D3:1' D3:1' D3:1'", "r:2 A2:1' A2:1'", "D3:1' r:1 D3:.5' D3:.5' A2:.5' A2:.5'", "D3:1' r:3"], 104)
+    p.tune(hn, 0, ["D4+A4:.75 D4+A4:.25 D4+A4:1 D4+A4:2", "D4+B4:2 E4+A4:2", "D4+A4:4", "D4+A4:2 r:2"], 100); p.tune(vc, 0, ["D3:2 D3:1 F#3:1", "G3:2 A3:1 A2:1", "D3:1 F#3:1 A3:1 A2:1", "D3:2 r:2"], 100); p.tune(ti, 0, ["D3:.5' r:.25 D3:.25' D3:1' D3:1' D3:1'", "r:2 A2:1' A2:1'", "D3:1' r:1 D3:.5' D3:.5' A2:.5' A2:.5'", "D3:1' r:3"], 104)
     p.tune(bn, 0, ["D3:2 D3:2", "G2:2 A2:2", "D3:2 D3:2", "D3:1' r:1.5 A2:.5' D3:1'"], 96); p.block(hp, (0, 1, 2, 3), 64, 4, 84, .9, only=lambda b: b < 3); p.tune(hp, 3, ["D4+F#4+A4+D5:1.5 r:2.5"], 84)
     # protectorate: begins the same way, and somebody takes the chord away
     p.tune(tp, 5, ["D5:.75 D5:.25 D5:1 F#5:1 A5:1", "B5:1.5 A5:.5 G5:1 r:1"], 96); p.tune(vn1, 5, ["r:2 A5:.5 B5:.5 C#6:.5 D6:.5", "D6:1.5 C#6:.5 B5:1 C#6:1", "D6:3 r:1", "Bb5:1 G5:1 r:2"], 92); p.tune(vn2, 5, ["F#4:2 A4:2", "D5:2 E5:1 G4:1", "F5:3 r:1", "D5:1 D5:1 r:2"], 84)
-    p.tune(vc, 5, ["D3:2 D3:1 F#3:1", "G3:2 A3:1 A2:1", "Bb2:3 r:1", "G2:2 r:2"], 88); p.tune(hn, 5, ["D4+A4:.75 D4+A4:.25 D4+A4:1 D4+A4:2", "D4+B4:2 E4+A4:1 r:1"], 90); p.tune(ti, 5, ["D3:.75' D3:.25' D3:1' D3:1' D3:1'"], 92); p.tune(bn, 8, ["r:2 G2:.5' G2:.5' D3:1'"], 74); p.block(hp, (0, 2), 62, 4, 74, 1.4, only=lambda b: b in (5, 6, 7))
+    p.tune(vc, 5, ["D3:2 D3:1 F#3:1", "G3:2 A3:1 A2:1", "Bb2:3 r:1", "G2:2 r:2"], 88); p.tune(hn, 5, ["D4+A4:.75 D4+A4:.25 D4+A4:1 D4+A4:2", "D4+B4:2 E4+A4:1 r:1"], 90); p.tune(ti, 5, ["D3:.5' r:.25 D3:.25' D3:1' D3:1' D3:1'"], 92); p.tune(bn, 8, ["r:2 G2:.5' G2:.5' D3:1'"], 74); p.block(hp, (0, 2), 62, 4, 74, 1.4, only=lambda b: b in (5, 6, 7))
     # annexed: the lights go down
-    p.tune(vc, 10, ["D3:1.5 C3:.5 Bb2:1 A2:1", "G2:2 A2:2", "D2:4"], 92); p.tune(va, 10, ["F3:2 D3:1 F3:1", "Bb3:2 G3:2", "F3:4"], 84); p.tune(vn2, 10, ["A4:2 F4:1 A4:1", "G4:2 E4:2", "D4:4"], 80); p.tune(vn1, 10, ["D5:2 D5:1 C5:1", "Bb4:2 C#5:2", "A4:4"], 84); p.tune(bn, 12, ["r:2 A2:.75' A2:.25' D2:1"], 84); p.tune(ti, 12, ["D3:1' r:3"], 84)
+    p.tune(vc, 10, ["D3:1.5 C3:.5 Bb2:1 A2:1", "G2:2 A2:2", "D2:4"], 92); p.tune(va, 10, ["F3:2 D3:1 F3:1", "Bb3:2 G3:2", "F3:4"], 84); p.tune(vn2, 10, ["A4:2 F4:1 A4:1", "G4:2 E4:2", "D4:4"], 80); p.tune(vn1, 10, ["D5:2 D5:1 C5:1", "Bb4:2 C#5:2", "A4:4"], 84); p.tune(bn, 12, ["r:2 A2:.5' r:.25 A2:.25' D2:1"], 84); p.tune(ti, 12, ["D3:1' r:3"], 84)
     # a rise in standing
     p.tune(hn, 15, ["D4+A4:.75 D4+A4:.25 D4+A4:1 E4+A4:2", "D4+A4:2 r:2"], 96); p.tune(tp, 15, ["F#5:.75 F#5:.25 A5:1 G5:.75 E5:.25 C#5:1", "D5:2 r:2"], 92); p.tune(vn1, 15, ["D5:.5 E5:.5 F#5:.5 G5:.5 A5:.5 B5:.5 C#6:1", "D6:2 r:2"], 96); p.tune(vc, 15, ["D3:2 A2:2", "D3:2 r:2"], 92); p.tune(ti, 15, ["D3:1' r:1 A2:.5' A2:.5' A2:1'", "D3:1' r:3"], 92)
     p.block(hp, (0, 1), 64, 4, 80, .9, only=lambda b: b == 15); p.tune(hp, 16, ["D4+F#4+A4+D5:1.5 r:2.5"], 80)

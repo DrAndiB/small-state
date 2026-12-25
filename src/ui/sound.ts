@@ -9,7 +9,7 @@ const files = import.meta.glob<string>('./sound/*.ogg', { eager: true, query: '?
 const urlOf = (name: string): string | undefined => files[`./sound/${name}.ogg`];
 const EFFECTS: Effect[] = ['tap', 'page', 'crumple', 'coins', 'stamp', 'quill', 'curtain', 'knocks', 'build', 'gate', 'raven', 'bell', 'drum'];
 /** The music stays under the effects, and both stay under the player's thoughts. */
-const LEVEL = { music: 0.62, signal: 0.8, effect: 1.35 };
+const LEVEL = { music: 0.7, signal: 0.85, effect: 1.35 };
 
 let ctx: AudioContext | null = null, out: AudioNode, broken = false;
 const effects = new Map<Effect, AudioBuffer>();
@@ -28,7 +28,8 @@ function setUp(): void {
     ctx = new AudioContext({ latencyHint: 'interactive' });
     const limiter = ctx.createDynamicsCompressor();
     Object.assign(limiter.threshold, { value: -6 }); Object.assign(limiter.knee, { value: 4 }); Object.assign(limiter.ratio, { value: 12 }); Object.assign(limiter.attack, { value: 0.002 }); Object.assign(limiter.release, { value: 0.15 });
-    limiter.connect(ctx.destination); out = limiter;
+    const trim = ctx.createGain(); trim.gain.value = 0.72; // the limiter makes everything louder by itself, which sharp sounds have no room for
+    limiter.connect(trim).connect(ctx.destination); out = limiter;
     for (const n of EFFECTS) if (urlOf(`fx-${n}`)) void fetched(`fx-${n}`).then((b) => effects.set(n, b), () => undefined);
   } catch { ctx = null; broken = true; }
 }

@@ -42,7 +42,7 @@ for name, (level, cuts) in FX.items():
     y = np.zeros((int(max(at + b - a for _, a, b, at, *_ in cuts) * SR) + 100, 2))
     for i, a, b, at, gain, lo, hi in cuts: x = cut(i, a, b, lo, hi) * db(gain); k = int(at * SR); y[k:k + len(x)] += x[:len(y) - k]
     y *= db(level) / rms_peak(y); top = np.abs(y).max()
-    if top > .7: y = np.tanh(y / .7) * .7
+    if top > .4: y = np.tanh(y / .4) * .4                                    # a rustle has sharp peaks that nobody hears but the loudspeaker
     w = os.path.join(RAW, f'fx-{name}.wav'); sf.write(w, y, SR, subtype='PCM_16'); o = os.path.join(OUT, f'fx-{name}.ogg')
     subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-c:a', 'libopus', '-b:a', '48k', '-ar', '48000', o], check=True); size += os.path.getsize(o)
     print(f'{name:8} {len(y) / SR:4.1f} s, loudest tenth {20 * np.log10(rms_peak(y)):.0f} dB, peak {20 * np.log10(np.abs(y).max()):.0f}, on a phone {rms(phone(y)):.0f}, {os.path.getsize(o) // 1024} KB')
