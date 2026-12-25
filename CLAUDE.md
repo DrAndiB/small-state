@@ -16,6 +16,7 @@ Read `docs/design.md` for the rules and `docs/decisions.md` for why they are tha
 
 The paper pieces of the stage (only when the art changes; needs Blender 5.3 and Python with Pillow and NumPy):
 `blender -b -P art/theatre/pieces.py -- <folder> [names,…]` renders them, `python art/theatre/pack.py <folder> src/ui/stage` crops them and writes `stage.json`.
+`python art/theatre/icon.py <folder> android/app/src/main/res` puts the icon layers into the Android project.
 
 Pushing `main` runs the tests, builds the APK, publishes it as the release `android-preview`, and checks it on an emulated phone.
 

@@ -20,7 +20,7 @@ def piece(name, ref, box, catch, draw, samples=200):
     index[name] = dict(ref=ref, box=[x,y,w,h], opaque=catch is None)
     if ONLY and not any(name.startswith(p) for p in ONLY): return
     if not ONLY and os.path.exists(f'{OUT}/{name}.png'): return      # without a filter only what is missing
-    random.seed(8); draw(); paper.shoot(f'{OUT}/{name}.png', x,y,w,h, catch, samples); print('piece', name, flush=True)
+    random.seed(8); draw(); paper.PX = 8 if name.startswith('icon') else 3; paper.shoot(f'{OUT}/{name}.png', x,y,w,h, catch, samples); print('piece', name, flush=True)
 paper.fresh()
 R0 = (206,250)
 
@@ -228,5 +228,22 @@ def bricks():
             if b-a>3: box(a,26-r*10,b-a,8.4,0+.012*((i+r)%3),('#c4503a','#b5432f','#d3624a')[(i+r)%3])
     line_([(36,30),(6,-22)],6,.16,WOOD); cut(at([(-14,-20),(8,-37),(21,-28),(17,-22),(9,-23),(-5,-10)]),.22,'#8d99a5')
 for n,f in dict(gift=gift,guarantee=scroll,marriage=rings,lend=purse,gather=spyglass,sell=sell,blackmail=dagger,forge=quill,rebels=torch,tolls=tolls,build=bricks).items(): piece(f'prop-{n}', R0, (-48,-50,96,96), -.22, f, 160)
+
+# ================= the app's icon: two layers of 108 units; the launcher cuts any shape out of the middle 72 =================
+def icon_back():
+    for i,(c,y) in enumerate((('#4a2f7a',150),('#6a3585',222),('#a0407c',239),('#d95a63',253),('#f58a4a',266))):
+        cut([(130,400)]+smooth([(130,y+2),(165,y-3),(206,y+2),(247,y-3),(282,y+2)],10,False)+[(282,400)],-1.2+.12*i,c,.30+.08*i)
+    cut(circ(206,243,22.5,n=60),-.55,'#ffc02e',1.0)
+piece('icon-back', R0, (-54,-54,108,108), None, icon_back, 300)
+def icon_front():
+    cut([(100,400)]+smooth([(100,292),(150,274),(206,266),(262,274),(312,292)],10,False)+[(312,400)],.55,'#24563c'); cut([(100,400)]+smooth([(100,302),(150,281),(206,271),(262,281),(312,302)],10,False)+[(312,400)],.75,'#5aa24f')
+    x,y,z,g=206,274,1.0,.86; q=lambda p:[(x+a*g,y+b*g) for a,b in p]                                                      # the palace again, with fewer and larger parts
+    for d in (-1,1): cut(q([(d*6,0),(d*6,-11),(d*21,-11),(d*21,0)]),z,WALL); cut(q([(d*5,-11),(d*8,-17.5),(d*19.5,-17.5),(d*23.5,-11)]),z+.05,RF); cut(q([(d*13.5-2.6,-2),(d*13.5-2.6,-7.6),(d*13.5+2.6,-7.6),(d*13.5+2.6,-2)]),z+.05,'#ffb84a',1.4)
+    cut(q([(-9,0),(-9,-18),(9,-18),(9,0)]),z+.08,WALL); cut(q([(-11.4,-18),(0,-26),(11.4,-18)]),z+.13,RF); cut(q([(-4.6,-24),(-4.6,-30),(4.6,-30),(4.6,-24)]),z+.04,WALL)
+    cut(smooth(q([(-6,-30)])+q([(-5.2,-35.6),(0,-39.6),(5.2,-35.6)])+q([(6,-30)]),8),z+.12,'#3f7f8c'); cut(smooth([(x-3.2,y,1),(x-3.2,y-6),(x,y-9),(x+3.2,y-6),(x+3.2,y,1)],4),z+.13,'#5a2c22')
+    strip(q([(0,-38),(0,-51)]),1.5,z+.1,'#2a1a20'); cut(q([(0,-51),(12,-47.4),(0,-43.4)]),z+.14,'#e2483c')
+    for d in (-1,1):
+        for k,(w,c) in enumerate(((29,CU3),(25.5,CUR),(21,CU2))): cut([(206+d*90,150)]+[(206+d*(54-u),v) for u,v in smooth([(w+9,180),(w+4,212),(w-2,240),(w-4,258),(w,284),(w+5,330)],8,False)]+[(206+d*90,340)],1.7+.16*k,c)
+piece('icon-front', R0, (-54,-54,108,108), -.3, icon_front, 300)
 
 if __name__ == '__main__': json.dump(index, open(f'{OUT}/index.json','w'))

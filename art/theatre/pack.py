@@ -7,6 +7,7 @@ SRC, DST = sys.argv[1], sys.argv[2]; PX = 3
 index = json.load(open(f'{SRC}/index.json')); os.makedirs(DST, exist_ok=True); out = {}; total = 0
 OPAQUE_Q, Q = 86, 84
 for name, d in index.items():
+    if name.startswith('icon'): continue                                              # these go into the Android project, see icon.py
     im = Image.open(f'{SRC}/{name}.png'); x, y, w, h = d['box']; rx, ry = d['ref']
     if name == 'valance':                                                             # repeats sideways: keep its full width
         im = im.convert('RGBA'); a = np.asarray(im).astype(np.float32); al = a[..., 3]/255; n = np.where(al > .97, 1, np.clip((al-.06)/.94, 0, 1)*np.clip((al.shape[0]-np.arange(al.shape[0]))[:, None]/30, 0, 1)); a[..., 3] = n*255

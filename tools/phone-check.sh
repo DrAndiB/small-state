@@ -32,8 +32,15 @@ tap() {
 # On the map the carts never stand still, and uiautomator only reads a screen at rest. Tap by position there.
 tap_at() { adb shell input tap "$1" "$2"; sleep 8; }
 
-adb shell am start -W -n $app/.MainActivity
-sleep 10
+# how the phone shows the app: its icon, and the moment while it starts (pictures only, nothing here can fail the check)
+adb shell am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:$app >/dev/null || true
+sleep 6
+shot 0-icon
+adb shell input keyevent HOME
+sleep 3
+adb shell am start -n $app/.MainActivity
+shot 0-starting
+sleep 12
 shot 1-start
 tap "New round"
 sleep 8
